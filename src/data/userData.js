@@ -7,11 +7,17 @@ export const budgetCategories = [
 ];
 
 const storagePrefix = 'spend-horizon.user.';
+const migrationSuffix = '.service-migrated';
 const schemaVersion = 1;
 
 function getStorageKey(userName) {
   const normalizedName = userName?.trim().toLowerCase();
   return normalizedName ? `${storagePrefix}${encodeURIComponent(normalizedName)}` : null;
+}
+
+function getMigrationStorageKey(userName) {
+  const key = getStorageKey(userName);
+  return key ? `${key}${migrationSuffix}` : null;
 }
 
 export function createDefaultUserData() {
@@ -52,6 +58,39 @@ function normalizeUserData(data) {
   };
 }
 
+function isUserDataDocument(data) {
+  return data !== null
+    && typeof data === 'object'
+    && !Array.isArray(data)
+    && typeof data.profileName === 'string'
+    && data.monthlyIncomeCents !== null
+    && typeof data.monthlyIncomeCents === 'object'
+    && !Array.isArray(data.monthlyIncomeCents)
+    && data.categoryBudgetsCents !== null
+    && typeof data.categoryBudgetsCents === 'object'
+    && !Array.isArray(data.categoryBudgetsCents)
+    && Array.isArray(data.expenses)
+    && Array.isArray(data.goals);
+}
+
+function hasFinancialData(data) {
+  const income = Object.values(data.monthlyIncomeCents).some((amount) => Number(amount) > 0);
+  const budgets = Object.values(data.categoryBudgetsCents).some((amount) => Number(amount) > 0);
+  return income || budgets || data.expenses.length > 0 || data.goals.length > 0;
+}
+
+async function ensureSuccessfulResponse(response, message) {
+  if (response.ok) return;
+
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    const body = await response.json();
+    throw new Error(body.msg || `${message} (${response.status}).`);
+  }
+
+  throw new Error(`${message} (${response.status}).`);
+}
+
 export function readUserData(userName, storage = globalThis.localStorage) {
   const key = getStorageKey(userName);
   if (!key || !storage) return createDefaultUserData();
@@ -64,12 +103,50 @@ export function readUserData(userName, storage = globalThis.localStorage) {
   }
 }
 
-export function saveUserData(userName, data, storage = globalThis.localStorage) {
-  const key = getStorageKey(userName);
-  if (!key) throw new Error('A user name is required to save data.');
-  if (!storage) throw new Error('Local storage is not available.');
+export async function loadUserData(userName) {
+  const response = await fetch('/api/data');
+  await ensureSuccessfulResponse(response, 'Unable to load account data');
 
-  const normalizedData = normalizeUserData(data);
-  storage.setItem(key, JSON.stringify(normalizedData));
-  return normalizedData;
+  const serverData = await response.json();
+  if (!isUserDataDocument(serverData)) {
+    throw new Error('The service returned invalid account data.');
+  }
+
+  const normalizedServerData = normalizeUserData(serverData);
+  const storage = globalThis.localStorage;
+  const migrationKey = getMigrationStorageKey(userName);
+  if (!storage || !migrationKey) return normalizedServerData;
+  if (storage.getItem(migrationKey) === 'true') return normalizedServerData;
+
+  const legacyData = readUserData(userName, storage);
+  let userData = normalizedServerData;
+  if (!hasFinancialData(normalizedServerData) && hasFinancialData(legacyData)) {
+    userData = await saveUserData({
+      ...legacyData,
+      profileName: normalizedServerData.profileName || legacyData.profileName,
+    });
+  }
+
+  storage.setItem(migrationKey, 'true');
+  return userData;
+}
+
+export async function saveUserData(data) {
+  if (!isUserDataDocument(data)) {
+    throw new Error('Account data has an invalid structure.');
+  }
+
+  const response = await fetch('/api/data', {
+    method: 'put',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(normalizeUserData(data)),
+  });
+  await ensureSuccessfulResponse(response, 'Unable to save account data');
+
+  const savedData = await response.json();
+  if (!isUserDataDocument(savedData)) {
+    throw new Error('The service returned invalid account data.');
+  }
+
+  return normalizeUserData(savedData);
 }

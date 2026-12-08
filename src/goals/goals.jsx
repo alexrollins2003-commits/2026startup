@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SavingsChart } from './SavingsChart';
 import { GoalItem } from './GoalItem';
 import './goals.css';
-import { readUserData, saveUserData } from '../data/userData';
+import { loadUserData, saveUserData } from '../data/userData';
 
 function amountToCents(amount) {
   return Math.round(Number(amount || 0) * 100);
@@ -30,13 +30,48 @@ function todayAsInputValue() {
 }
 
 export function Goals({ userId }) {
-  const [userData, setUserData] = useState(() => readUserData(userId));
+  const [userData, setUserData] = useState(null);
   const [goalDraft, setGoalDraft] = useState(createGoalDraft);
   const [editingGoalId, setEditingGoalId] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
-  const totalSavedCents = userData.goals.reduce((total, goal) => total + Number(goal.savedCents || 0), 0);
+  const [saveError, setSaveError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const totalSavedCents = userData?.goals.reduce((total, goal) => total + Number(goal.savedCents || 0), 0) ?? 0;
 
-  function saveGoal(event) {
+  useEffect(() => {
+    let cancelled = false;
+    loadUserData(userId)
+      .then((data) => {
+        if (!cancelled) setUserData(data);
+      })
+      .catch((error) => {
+        if (!cancelled) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  async function persistData(nextData, successMessage) {
+    try {
+      const saved = await saveUserData(nextData);
+      setUserData(saved);
+      setSaveError('');
+      setStatusMessage(successMessage);
+      return true;
+    } catch (error) {
+      setStatusMessage('');
+      setSaveError(error.message);
+      return false;
+    }
+  }
+
+  async function saveGoal(event) {
     event.preventDefault();
     const targetCents = amountToCents(goalDraft.targetAmount);
     const savedCents = amountToCents(goalDraft.savedAmount);
@@ -61,10 +96,14 @@ export function Goals({ userId }) {
       ? userData.goals.map((item) => item.id === editingGoalId ? goal : item)
       : [...userData.goals, goal];
 
-    setUserData(saveUserData(userId, { ...userData, goals }));
-    setGoalDraft(createGoalDraft());
-    setEditingGoalId(null);
-    setStatusMessage(editingGoalId ? 'Goal updated.' : 'Goal created.');
+    const saved = await persistData(
+      { ...userData, goals },
+      editingGoalId ? 'Goal updated.' : 'Goal created.',
+    );
+    if (saved) {
+      setGoalDraft(createGoalDraft());
+      setEditingGoalId(null);
+    }
   }
 
   function beginGoalEdit(goal) {
@@ -83,8 +122,9 @@ export function Goals({ userId }) {
     setStatusMessage('Edit canceled.');
   }
 
-  function addContribution(event, goal) {
+  async function addContribution(event, goal) {
     event.preventDefault();
+    const form = event.currentTarget;
     const amount = new FormData(event.currentTarget).get('contribution');
     const amountCents = amountToCents(amount);
     if (!Number.isSafeInteger(amountCents) || amountCents <= 0) return;
@@ -102,21 +142,25 @@ export function Goals({ userId }) {
       }
       : item);
 
-    setUserData(saveUserData(userId, { ...userData, goals }));
-    event.currentTarget.reset();
-    setStatusMessage(`${goal.name} contribution saved.`);
+    const saved = await persistData({ ...userData, goals }, `${goal.name} contribution saved.`);
+    if (saved) form.reset();
   }
 
-  function deleteGoal(goal) {
+  async function deleteGoal(goal) {
     if (!window.confirm(`Delete the ${goal.name} goal?`)) return;
 
     const goals = userData.goals.filter((item) => item.id !== goal.id);
-    setUserData(saveUserData(userId, { ...userData, goals }));
-    if (editingGoalId === goal.id) {
+    if (await persistData({ ...userData, goals }, 'Goal deleted.') && editingGoalId === goal.id) {
       setEditingGoalId(null);
       setGoalDraft(createGoalDraft());
     }
-    setStatusMessage('Goal deleted.');
+  }
+
+  if (isLoading) {
+    return <main className="page-shell goals-page"><p>Loading your goals...</p></main>;
+  }
+  if (loadError) {
+    return <main className="page-shell goals-page"><p role="alert">Unable to load your goals: {loadError}</p></main>;
   }
 
   return (
@@ -192,6 +236,7 @@ export function Goals({ userId }) {
         <SavingsChart goals={userData.goals} />
       </section>
 
+      {saveError && <p className="goal-status" role="alert">Unable to save your changes: {saveError}</p>}
       {statusMessage && <p className="goal-status" role="status" aria-live="polite">{statusMessage}</p>}
 
       <section>

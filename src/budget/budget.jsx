@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './budget.css';
-import { budgetCategories, readUserData, saveUserData } from '../data/userData';
+import { budgetCategories, loadUserData, saveUserData } from '../data/userData';
 import { ExpenseForm } from './ExpenseForm';
 
 function centsToAmount(cents) {
@@ -35,22 +35,62 @@ function formatExpenseDate(date) {
 }
 
 export function Budget({ userId }) {
-  const [savedData, setSavedData] = useState(() => readUserData(userId));
-  const [income, setIncome] = useState(() => ({
-    primaryPaycheck: centsToAmount(savedData.monthlyIncomeCents.primaryPaycheck),
-    otherIncome: centsToAmount(savedData.monthlyIncomeCents.otherIncome),
-  }));
+  const [savedData, setSavedData] = useState(null);
+  const [income, setIncome] = useState({ primaryPaycheck: '0.00', otherIncome: '0.00' });
   const [categoryBudgets, setCategoryBudgets] = useState(() => Object.fromEntries(
-    budgetCategories.map((category) => [
-      category,
-      centsToAmount(savedData.categoryBudgetsCents[category]),
-    ]),
+    budgetCategories.map((category) => [category, '0.00']),
   ));
   const [statusMessage, setStatusMessage] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [expenseDraft, setExpenseDraft] = useState(createExpenseDraft);
   const [editingExpenseId, setEditingExpenseId] = useState(null);
 
-  function saveIncome(event) {
+  useEffect(() => {
+    let cancelled = false;
+    loadUserData(userId)
+      .then((data) => {
+        if (cancelled) return;
+        setSavedData(data);
+        setIncome({
+          primaryPaycheck: centsToAmount(data.monthlyIncomeCents.primaryPaycheck),
+          otherIncome: centsToAmount(data.monthlyIncomeCents.otherIncome),
+        });
+        setCategoryBudgets(Object.fromEntries(
+          budgetCategories.map((category) => [
+            category,
+            centsToAmount(data.categoryBudgetsCents[category]),
+          ]),
+        ));
+      })
+      .catch((error) => {
+        if (!cancelled) setLoadError(error.message);
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  async function persistData(nextData, successMessage) {
+    try {
+      const saved = await saveUserData(nextData);
+      setSavedData(saved);
+      setSaveError('');
+      setStatusMessage(successMessage);
+      return true;
+    } catch (error) {
+      setStatusMessage('');
+      setSaveError(error.message);
+      return false;
+    }
+  }
+
+  async function saveIncome(event) {
     event.preventDefault();
     const nextData = {
       ...savedData,
@@ -59,11 +99,10 @@ export function Budget({ userId }) {
         otherIncome: amountToCents(income.otherIncome),
       },
     };
-    setSavedData(saveUserData(userId, nextData));
-    setStatusMessage('Income saved.');
+    await persistData(nextData, 'Income saved.');
   }
 
-  function saveCategoryBudgets(event) {
+  async function saveCategoryBudgets(event) {
     event.preventDefault();
     const nextData = {
       ...savedData,
@@ -71,12 +110,12 @@ export function Budget({ userId }) {
         budgetCategories.map((category) => [category, amountToCents(categoryBudgets[category])]),
       ),
     };
-    setSavedData(saveUserData(userId, nextData));
-    setStatusMessage('Category limits saved.');
+    await persistData(nextData, 'Category limits saved.');
   }
 
-  function saveExpense(event) {
+  async function saveExpense(event) {
     event.preventDefault();
+    const wasEditing = Boolean(editingExpenseId);
     const id = editingExpenseId ?? globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     const expense = {
       id,
@@ -88,12 +127,14 @@ export function Budget({ userId }) {
     const expenses = editingExpenseId
       ? savedData.expenses.map((item) => item.id === editingExpenseId ? expense : item)
       : [expense, ...savedData.expenses];
-    const nextData = saveUserData(userId, { ...savedData, expenses });
-
-    setSavedData(nextData);
-    setExpenseDraft(createExpenseDraft());
-    setEditingExpenseId(null);
-    setStatusMessage(editingExpenseId ? 'Expense updated.' : 'Expense saved.');
+    const saved = await persistData(
+      { ...savedData, expenses },
+      wasEditing ? 'Expense updated.' : 'Expense saved.',
+    );
+    if (saved) {
+      setExpenseDraft(createExpenseDraft());
+      setEditingExpenseId(null);
+    }
   }
 
   function editExpense(expense) {
@@ -113,16 +154,24 @@ export function Budget({ userId }) {
     setStatusMessage('Edit canceled.');
   }
 
-  function deleteExpense(expenseId) {
+  async function deleteExpense(expenseId) {
     if (!window.confirm('Delete this expense?')) return;
 
-    const nextData = saveUserData(userId, {
+    const nextData = {
       ...savedData,
       expenses: savedData.expenses.filter((expense) => expense.id !== expenseId),
-    });
-    setSavedData(nextData);
-    if (editingExpenseId === expenseId) cancelExpenseEdit();
-    setStatusMessage('Expense deleted.');
+    };
+    if (await persistData(nextData, 'Expense deleted.') && editingExpenseId === expenseId) {
+      setEditingExpenseId(null);
+      setExpenseDraft(createExpenseDraft());
+    }
+  }
+
+  if (isLoading) {
+    return <main className="page-shell budget-page"><p>Loading your budget...</p></main>;
+  }
+  if (loadError) {
+    return <main className="page-shell budget-page"><p role="alert">Unable to load your budget: {loadError}</p></main>;
   }
 
   return (
@@ -232,6 +281,7 @@ export function Budget({ userId }) {
         </section>
       </div>
 
+      {saveError && <p className="save-message" role="alert">Unable to save your changes: {saveError}</p>}
       {statusMessage && <p className="save-message" role="status" aria-live="polite">{statusMessage}</p>}
 
       <section className="suggestion-box">
