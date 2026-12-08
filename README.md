@@ -143,14 +143,14 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Node.js/Express HTTP service** - I did not complete this part of the deliverable.
-- [ ] **Static middleware for frontend** - I did not complete this part of the deliverable.
-- [ ] **Calls to third party endpoints** - I did not complete this part of the deliverable.
-- [ ] **Backend service endpoints** - I did not complete this part of the deliverable.
-- [ ] **Frontend calls service endpoints** - I did not complete this part of the deliverable.
-- [ ] **Supports registration, login, logout, and restricted endpoint** - I did not complete this part of the deliverable.
-- [ ] **Uses BCrypt to hash passwords** - I did not complete this part of the deliverable.
+- [x] **Prerequisites** - Simon responds at [simon.cs260.click](https://simon.cs260.click), and the application footer links to this startup GitHub repository. The repository has an established commit history; the service-deliverable commits still need to be pushed before final submission.
+- [x] **Node.js/Express HTTP service** - Added a separate backend package in `service/`. Express listens on port 4000, parses JSON, and is configured to serve static files from `service/public`.
+- [ ] **Static middleware for frontend** - Express static middleware is configured. The required `deployService.sh` still needs to be added and run to copy the production frontend bundle into `service/public`; production serving must then be verified.
+- [x] **Calls to third party endpoints** - The Goals page fetches the current USD/EUR reference rate from Frankfurter and uses it to calculate a conversion, with loading and error messages.
+- [x] **Backend service endpoints** - Added account creation, login, logout, and session-verification endpoints, plus authenticated `GET` and `PUT /api/data` endpoints for each user's profile, income, category budgets, expenses, and savings goals. User and financial data currently live in memory and are lost when the service restarts.
+- [x] **Frontend calls service endpoints** - The frontend uses the backend for authentication and financial data. Existing browser-local financial data is migrated to the service on first use when no server-side financial data exists.
+- [x] **Supports registration, login, logout, and restricted endpoint** - Registration and login issue UUID tokens in secure, HTTP-only, strict same-site cookies; `/api/auth/me` and `/api/data` require a valid token.
+- [x] **Uses BCrypt to hash passwords** - Passwords are hashed and checked with `bcryptjs`.
 
 ## 🚀 DB deliverable
 
