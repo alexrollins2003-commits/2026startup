@@ -148,9 +148,10 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Static middleware for frontend** - Express static middleware serves the production frontend bundle from `service/public`. The deployed homepage is available at [spendhorizon.bid](https://spendhorizon.bid).
 - [x] **Calls to third party endpoints** - The Goals page fetches the current USD/EUR reference rate from Frankfurter and uses it to calculate a conversion, with loading and error messages.
 - [x] **Backend service endpoints** - Added account creation, login, logout, and session-verification endpoints, plus authenticated `GET` and `PUT /api/data` endpoints for each user's profile, income, category budgets, expenses, and savings goals. User and financial data currently live in memory and are lost when the service restarts.
-- [x] **Frontend calls service endpoints** - The frontend uses the backend for authentication and financial data. Existing browser-local financial data is migrated to the service on first use when no server-side financial data exists.
+- [x] **Frontend calls service endpoints** - The frontend uses the backend for authentication and financial data, and existing browser-local financial data is migrated on first use when no server-side data exists. The integration was tested locally; production API routing is still pending.
 - [x] **Supports registration, login, logout, and restricted endpoint** - Registration and login issue UUID tokens in secure, HTTP-only, strict same-site cookies; `/api/auth/me` and `/api/data` require a valid token.
 - [x] **Uses BCrypt to hash passwords** - Passwords are hashed and checked with `bcryptjs`.
+- [ ] **Production API routing verified** - The public `/api/auth/me` endpoint currently returns 404 from Caddy instead of the service's expected 401 when unauthenticated. Route production `/api` requests to the Node service on port 4000, then verify the endpoint and authenticated flows.
 
 ## 🚀 DB deliverable
 
