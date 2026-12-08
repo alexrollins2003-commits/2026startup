@@ -37,6 +37,11 @@ export function Goals({ userId }) {
   const [saveError, setSaveError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+  const [usdAmount, setUsdAmount] = useState('1200.00');
+  const [exchangeRate, setExchangeRate] = useState(null);
+  const [exchangeDate, setExchangeDate] = useState('');
+  const [exchangeError, setExchangeError] = useState('');
+  const [isLoadingExchangeRate, setIsLoadingExchangeRate] = useState(true);
   const totalSavedCents = userData?.goals.reduce((total, goal) => total + Number(goal.savedCents || 0), 0) ?? 0;
 
   useEffect(() => {
@@ -56,6 +61,45 @@ export function Goals({ userId }) {
       cancelled = true;
     };
   }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadExchangeRate() {
+      try {
+        const response = await fetch('https://api.frankfurter.dev/v2/rate/usd/eur');
+        if (!response.ok) {
+          const body = await response.json();
+          throw new Error(body.message || `Frankfurter request failed (${response.status}).`);
+        }
+
+        const result = await response.json();
+        if (
+          result.base !== 'USD'
+          || result.quote !== 'EUR'
+          || !Number.isFinite(result.rate)
+          || result.rate <= 0
+          || typeof result.date !== 'string'
+        ) {
+          throw new Error('Frankfurter returned an invalid USD/EUR rate.');
+        }
+
+        if (!cancelled) {
+          setExchangeRate(result.rate);
+          setExchangeDate(result.date);
+        }
+      } catch (error) {
+        if (!cancelled) setExchangeError(error.message);
+      } finally {
+        if (!cancelled) setIsLoadingExchangeRate(false);
+      }
+    }
+
+    loadExchangeRate();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function persistData(nextData, successMessage) {
     try {
@@ -163,6 +207,11 @@ export function Goals({ userId }) {
     return <main className="page-shell goals-page"><p role="alert">Unable to load your goals: {loadError}</p></main>;
   }
 
+  const amount = Number(usdAmount);
+  const convertedAmount = exchangeRate !== null && usdAmount.trim() && Number.isFinite(amount) && amount >= 0
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' }).format(amount * exchangeRate)
+    : null;
+
   return (
     <main className="page-shell goals-page d-grid gap-3">
       <h2>Make future plans feel closer.</h2>
@@ -241,8 +290,28 @@ export function Goals({ userId }) {
 
       <section>
         <h2>Currency conversion</h2>
-        <p>Third-party API placeholder: Frankfurter will provide current exchange rates.</p>
-        <p>Example: 1,200 USD is approximately 1,080 EUR.</p>
+        <p>Estimate a savings goal amount in euros using Frankfurter reference rates.</p>
+        <label htmlFor="currency-usd-amount">Amount in USD</label>
+        <input
+          id="currency-usd-amount"
+          type="number"
+          min="0"
+          step="0.01"
+          value={usdAmount}
+          onChange={(event) => setUsdAmount(event.target.value)}
+        />
+        {isLoadingExchangeRate && <p role="status">Loading the latest exchange rate...</p>}
+        {exchangeError && <p role="alert">Unable to load the exchange rate: {exchangeError}</p>}
+        {!isLoadingExchangeRate && !exchangeError && exchangeRate !== null && (
+          <>
+            <p>1 USD = {exchangeRate.toFixed(4)} EUR (rate date: {exchangeDate})</p>
+            <p aria-live="polite">
+              {usdAmount.trim() && Number.isFinite(amount) && amount >= 0
+                ? `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount)} = ${convertedAmount}`
+                : 'Enter a valid amount to convert.'}
+            </p>
+          </>
+        )}
       </section>
     </main>
   );
