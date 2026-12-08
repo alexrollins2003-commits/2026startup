@@ -6,77 +6,96 @@ import { Dashboard } from './dashboard/dashboard';
 import { Budget } from './budget/budget';
 import { Goals } from './goals/goals';
 import { About } from './about/about';
-import { readUserData, saveUserData } from './data/userData';
-
-const currentUserStorageKey = 'spend-horizon.current-user';
-
-function readCurrentUser() {
-  try {
-    const user = JSON.parse(localStorage.getItem(currentUserStorageKey) || 'null');
-    return user && typeof user.email === 'string' && typeof user.displayName === 'string'
-      ? user
-      : null;
-  } catch {
-    return null;
-  }
-}
 
 export default function App() {
-  const [currentUser, setCurrentUser] = useState(readCurrentUser);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [authMessage, setAuthMessage] = useState('');
   const authWindowRef = useRef(null);
 
   useEffect(() => {
-    function syncSession(event) {
-      if (event.key === currentUserStorageKey || event.key === null) {
-        setCurrentUser(readCurrentUser());
+    let cancelled = false;
+
+    async function restoreSession() {
+      try {
+        const response = await fetch('/api/auth/me');
+        if (response.status === 401) return;
+        if (!response.ok) {
+          throw new Error(`Unable to restore your session (${response.status}).`);
+        }
+
+        const user = await response.json();
+        const userData = await fetchUserData();
+        if (!cancelled) {
+          setCurrentUser({
+            email: user.email,
+            displayName: userData.profileName || user.email.split('@')[0],
+          });
+        }
+      } catch (error) {
+        if (!cancelled) setAuthMessage(error.message);
+      } finally {
+        if (!cancelled) setAuthLoading(false);
       }
     }
 
-    window.addEventListener('storage', syncSession);
-    return () => window.removeEventListener('storage', syncSession);
+    restoreSession();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   function beginSession(email, displayName) {
-    const user = { email, displayName };
-    localStorage.setItem(currentUserStorageKey, JSON.stringify(user));
-    setCurrentUser(user);
+    setCurrentUser({ email, displayName });
     setAuthMessage('');
     authWindowRef.current?.hidePopover();
   }
 
-  function handleSignIn(event) {
+  async function handleSignIn(event) {
     event.preventDefault();
-    const email = new FormData(event.currentTarget).get('email').trim().toLowerCase();
-    const savedProfile = readUserData(email);
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get('email').trim().toLowerCase();
+    const password = formData.get('password');
+    setAuthMessage('');
 
-    if (!savedProfile.profileName) {
-      setAuthMessage('No local account was found for that email. Create an account below.');
-      return;
+    try {
+      const user = await requestAuthentication('/api/auth/login', email, password);
+      const userData = await fetchUserData();
+      beginSession(user.email, userData.profileName || user.email.split('@')[0]);
+    } catch (error) {
+      setAuthMessage(`Error: ${error.message}`);
     }
-
-    beginSession(email, savedProfile.profileName);
   }
 
-  function handleCreateAccount(event) {
+  async function handleCreateAccount(event) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const displayName = formData.get('displayName').trim();
     const email = formData.get('email').trim().toLowerCase();
-    const savedProfile = readUserData(email);
+    const password = formData.get('password');
+    setAuthMessage('');
 
-    if (savedProfile.profileName) {
-      setAuthMessage('A local account already uses that email. Sign in instead.');
-      return;
+    try {
+      const user = await requestAuthentication('/api/auth/create', email, password);
+      await saveDisplayName(displayName);
+      beginSession(user.email, displayName);
+    } catch (error) {
+      setAuthMessage(`Error: ${error.message}`);
     }
-
-    saveUserData(email, { ...savedProfile, profileName: displayName });
-    beginSession(email, displayName);
   }
 
-  function handleSignOut() {
-    localStorage.removeItem(currentUserStorageKey);
-    setCurrentUser(null);
+  async function handleSignOut() {
+    setAuthMessage('');
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'delete' });
+      if (!response.ok) {
+        throw new Error(`Logout failed (${response.status}).`);
+      }
+    } catch (error) {
+      setAuthMessage(`Error: ${error.message}`);
+    } finally {
+      setCurrentUser(null);
+    }
   }
 
   return (
@@ -96,7 +115,9 @@ export default function App() {
               )}
               <li><NavLink to="/about">About</NavLink></li>
             </ul>
-            {currentUser ? (
+            {authLoading ? (
+              <span>Checking session...</span>
+            ) : currentUser ? (
               <button className="auth-trigger" type="button" onClick={handleSignOut}>Sign out</button>
             ) : (
               <button className="auth-trigger" type="button" popoverTarget="auth-window" popoverTargetAction="show">
@@ -112,10 +133,12 @@ export default function App() {
               <h2>Sign in</h2>
               <button className="auth-close" type="button" popoverTarget="auth-window" popoverTargetAction="hide">Close</button>
             </div>
-            <p className="auth-note">Local demo account. No password is stored.</p>
+            <p className="auth-note">Sign in with your Spend Horizon account.</p>
             <form className="login-card" onSubmit={handleSignIn}>
               <label htmlFor="sign-in-email">Email</label>
               <input id="sign-in-email" name="email" type="email" autoComplete="email" required />
+              <label htmlFor="sign-in-password">Password</label>
+              <input id="sign-in-password" name="password" type="password" autoComplete="current-password" required />
               <button type="submit">Sign in</button>
             </form>
             {authMessage && <p className="auth-message" role="alert">{authMessage}</p>}
@@ -126,6 +149,8 @@ export default function App() {
                 <input id="new-user-name" name="displayName" type="text" autoComplete="name" required />
                 <label htmlFor="new-user-email">Email</label>
                 <input id="new-user-email" name="email" type="email" autoComplete="email" required />
+                <label htmlFor="new-user-password">Password</label>
+                <input id="new-user-password" name="password" type="password" autoComplete="new-password" required />
                 <button type="submit">Create account</button>
               </form>
             </details>
@@ -133,9 +158,9 @@ export default function App() {
         )}
 
         <Routes>
-          <Route path="/" element={currentUser ? <Dashboard displayName={currentUser.displayName} userId={currentUser.email} /> : <LoginPrompt />} />
-          <Route path="/budget" element={currentUser ? <Budget userId={currentUser.email} /> : <Navigate to="/" replace />} />
-          <Route path="/goals" element={currentUser ? <Goals userId={currentUser.email} /> : <Navigate to="/" replace />} />
+          <Route path="/" element={authLoading ? <SessionLoading /> : currentUser ? <Dashboard displayName={currentUser.displayName} userId={currentUser.email} /> : <LoginPrompt />} />
+          <Route path="/budget" element={authLoading ? <SessionLoading /> : currentUser ? <Budget userId={currentUser.email} /> : <Navigate to="/" replace />} />
+          <Route path="/goals" element={authLoading ? <SessionLoading /> : currentUser ? <Goals userId={currentUser.email} /> : <Navigate to="/" replace />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -150,6 +175,43 @@ export default function App() {
   );
 }
 
+async function requestAuthentication(endpoint, email, password) {
+  const response = await fetch(endpoint, {
+    method: 'post',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.msg || `Authentication failed (${response.status}).`);
+  }
+
+  return response.json();
+}
+
+async function fetchUserData() {
+  const response = await fetch('/api/data');
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.msg || `Unable to load account data (${response.status}).`);
+  }
+
+  return response.json();
+}
+
+async function saveDisplayName(displayName) {
+  const userData = await fetchUserData();
+  const response = await fetch('/api/data', {
+    method: 'put',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...userData, profileName: displayName }),
+  });
+  if (!response.ok) {
+    const body = await response.json();
+    throw new Error(body.msg || `Unable to save profile (${response.status}).`);
+  }
+}
+
 function LoginPrompt() {
   return (
     <main className="login-prompt">
@@ -160,6 +222,10 @@ function LoginPrompt() {
       </button>
     </main>
   );
+}
+
+function SessionLoading() {
+  return <main className="login-prompt"><p>Checking your session...</p></main>;
 }
 
 function NotFound() {
