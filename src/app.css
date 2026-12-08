@@ -145,17 +145,108 @@ nav li {
 }
 
 .login-prompt {
-  align-content: center;
-  justify-items: center;
-  gap: 1rem;
-  min-height: 320px;
-  padding: 2rem;
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 2rem;
+  min-height: 420px;
+  padding: 3rem 1.25rem;
 }
 
 .login-prompt h2,
-.login-prompt p {
+.login-prompt p,
+.landing-preview h2 {
   margin: 0;
+}
+
+.landing-copy h2 {
+  margin-bottom: 0.75rem;
+}
+
+.landing-copy p {
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.landing-preview {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--gradient-dashboard-overview);
+}
+
+.landing-preview-heading,
+.landing-category-preview > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.landing-preview h2 {
+  font-size: 1.3rem;
+}
+
+.landing-sample-label {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sky-200);
+  color: var(--sea-700);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.landing-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.landing-summary-card {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid var(--slate-200);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.landing-summary-card span,
+.landing-summary-card strong {
+  display: block;
+}
+
+.landing-summary-card span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.landing-summary-card strong {
+  margin-top: 0.25rem;
+  color: var(--sea-700);
+  font-size: 1.15rem;
+}
+
+.landing-category-preview {
+  margin-top: 1.25rem;
+}
+
+.landing-category-preview strong {
+  color: var(--sea-700);
+}
+
+.landing-category-preview progress {
+  width: 100%;
+  height: 0.8rem;
+  margin-top: 0.5rem;
+  accent-color: var(--mint-500);
+}
+
+.login-prompt .landing-preview-note {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .body .auth-window {
@@ -378,6 +469,24 @@ footer p {
 }
 
 @media (max-width: 700px) {
+  .login-prompt {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    min-height: 0;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+
+  .landing-summary-grid {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  }
+
+  .landing-category-preview > div {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
   nav ul {
     flex-direction: column;
   }

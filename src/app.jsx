@@ -215,11 +215,38 @@ async function saveDisplayName(displayName) {
 function LoginPrompt() {
   return (
     <main className="login-prompt">
-      <h2>Welcome to Spend Horizon</h2>
-      <p>Sign in to manage your budget, expenses, and savings goals.</p>
-      <button className="auth-trigger" type="button" popoverTarget="auth-window" popoverTargetAction="show">
-        Sign in or create account
-      </button>
+      <div className="landing-copy">
+        <h2>Welcome to Spend Horizon</h2>
+        <p>Plan your spending, track expenses, and make progress toward savings goals.</p>
+        <button className="auth-trigger" type="button" popoverTarget="auth-window" popoverTargetAction="show">
+          Sign in or create account
+        </button>
+      </div>
+      <section className="landing-preview" aria-labelledby="landing-preview-title">
+        <div className="landing-preview-heading">
+          <h2 id="landing-preview-title">A sample monthly snapshot</h2>
+          <span className="landing-sample-label">Example data</span>
+        </div>
+        <div className="landing-summary-grid">
+          <div className="landing-summary-card">
+            <span>Income</span>
+            <strong>$3,200</strong>
+          </div>
+          <div className="landing-summary-card">
+            <span>Spent</span>
+            <strong>$1,860</strong>
+          </div>
+          <div className="landing-summary-card">
+            <span>Saved toward goals</span>
+            <strong>$640</strong>
+          </div>
+        </div>
+        <div className="landing-category-preview">
+          <div><span>Dining budget</span><strong>$320 of $500</strong></div>
+          <progress aria-label="Dining budget used" value="320" max="500" />
+        </div>
+        <p className="landing-preview-note">These sample figures are illustrative and are not account data.</p>
+      </section>
     </main>
   );
 }
