@@ -151,7 +151,6 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Frontend calls service endpoints** - The frontend uses the backend for authentication and financial data, and existing browser-local financial data is migrated on first use when no server-side data exists. The integration was tested locally; production API routing is still pending.
 - [x] **Supports registration, login, logout, and restricted endpoint** - Registration and login issue UUID tokens in secure, HTTP-only, strict same-site cookies; `/api/auth/me` and `/api/data` require a valid token.
 - [x] **Uses BCrypt to hash passwords** - Passwords are hashed and checked with `bcryptjs`.
-- [ ] **Production API routing verified** - The public `/api/auth/me` endpoint currently returns 404 from Caddy instead of the service's expected 401 when unauthenticated. Route production `/api` requests to the Node service on port 4000, then verify the endpoint and authenticated flows.
 
 ## 🚀 DB deliverable
 
