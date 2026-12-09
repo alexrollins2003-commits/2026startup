@@ -26,6 +26,8 @@ export function downloadExpensesCsv(expenses) {
   const link = document.createElement('a');
   link.href = url;
   link.download = 'spend-horizon-expenses.csv';
+  document.body.append(link);
   link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
