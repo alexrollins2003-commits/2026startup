@@ -148,3 +148,37 @@
   color: #a43e2c;
   font-weight: 750;
 }
+
+.dashboard-spending-chart {
+  max-width: 760px;
+  margin: 0.75rem 0 0;
+}
+
+.dashboard-spending-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.spending-chart-axis {
+  stroke: var(--slate-400);
+}
+
+.spending-chart-bar {
+  fill: var(--sea-600);
+}
+
+.dashboard-spending-chart text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.dashboard-spending-chart .spending-chart-month {
+  fill: var(--muted);
+}
+
+.dashboard-spending-chart figcaption {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}

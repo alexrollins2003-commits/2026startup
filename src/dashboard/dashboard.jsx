@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './dashboard.css';
 import { budgetCategories, createDefaultUserData, loadUserData } from '../data/userData';
+import { SpendingChart } from './SpendingChart';
 
 const mockLiveUpdates = [
   'Example User reached 60% of the weekend trip goal.',
@@ -208,6 +209,11 @@ export function Dashboard({ displayName, userId }) {
             spending pace.
           </p>
         )}
+      </section>
+
+      <section className="dashboard-trends">
+        <h2>Spending trends</h2>
+        <SpendingChart expenses={data.expenses} today={today} />
       </section>
 
       <section>
