@@ -39,5 +39,14 @@ Interesting things I have learned about React
 - Express uses `express.json()` for request bodies and `cookie-parser` to read the authentication cookie. The Vite `/api` proxy sends development requests to the Node service on port 4000.
 - Hash passwords with bcrypt; never return the password hash. A UUID token in a secure, HTTP-only, strict same-site cookie identifies the signed-in user.
 - Protect private endpoints with authentication middleware. The `/api/data` endpoint reads and replaces the authenticated user's financial data document.
-- The current service keeps users and financial data in memory, so a service restart loses them. A database is needed for durable storage.
+- The backend now connects to MongoDB Atlas and stores accounts, auth tokens, and each user's financial data in the `startup.user` collection. Data remains available after a service restart.
 - Frankfurter supplies a reference exchange rate rather than a conversion endpoint. Fetch the USD/EUR rate in the frontend and multiply the entered amount by that rate.
+
+## Database
+
+- Keep Atlas credentials in `service/dbConfig.json`; `.gitignore` excludes this file. Never commit or share the database password.
+- URL-encode the MongoDB username and password when composing the connection URI so special characters are handled safely.
+- Ping Atlas and create the email/token indexes before starting the HTTP listener. Do not log the MongoDB connection URI because it contains credentials.
+- Store bcrypt password hashes, not plaintext passwords. Persist auth tokens so sessions survive service restarts, and remove a user's token on logout.
+- Store financial data on the authenticated user's MongoDB document. The API uses the verified session to select the account, preserving per-user isolation.
+- `deployService.sh -s startup` stages `service/dbConfig.json` with the backend files; confirm the EC2 IP is allowed in Atlas Network Access before deploying.

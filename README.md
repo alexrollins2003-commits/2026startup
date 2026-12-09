@@ -147,7 +147,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Node.js/Express HTTP service** - Added a separate backend package in `service/`. Express listens on port 4000, parses JSON, and is configured to serve static files from `service/public`.
 - [x] **Static middleware for frontend** - Express static middleware serves the production frontend bundle from `service/public`. The deployed homepage is available at [spendhorizon.bid](https://spendhorizon.bid).
 - [x] **Calls to third party endpoints** - The Goals page fetches the current USD/EUR reference rate from Frankfurter and uses it to calculate a conversion, with loading and error messages.
-- [x] **Backend service endpoints** - Added account creation, login, logout, and session-verification endpoints, plus authenticated `GET` and `PUT /api/data` endpoints for each user's profile, income, category budgets, expenses, and savings goals. User and financial data currently live in memory and are lost when the service restarts.
+- [x] **Backend service endpoints** - Added account creation, login, logout, and session-verification endpoints, plus authenticated `GET` and `PUT /api/data` endpoints for each user's profile, income, category budgets, expenses, and savings goals. Accounts, auth tokens, and financial data are persisted in MongoDB.
 - [x] **Frontend calls service endpoints** - The frontend uses the backend for authentication and financial data, and existing browser-local financial data is migrated on first use when no server-side data exists. The production `/api/auth/me` route was verified to return 401 when unauthenticated.
 - [x] **Supports registration, login, logout, and restricted endpoint** - Registration and login issue UUID tokens in secure, HTTP-only, strict same-site cookies; `/api/auth/me` and `/api/data` require a valid token.
 - [x] **Uses BCrypt to hash passwords** - Passwords are hashed and checked with `bcryptjs`.
@@ -156,9 +156,10 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Stores data in MongoDB** - I did not complete this part of the deliverable.
-- [ ] **Stores credentials in MongoDB** - I did not complete this part of the deliverable.
+- [ ] **Prerequisites** - The Simon deployment and startup GitHub link are in place. The database-backed service still needs production deployment and the current commits pushed.
+- [x] **Stores data in MongoDB** - The authenticated user's profile, income, budgets, expenses, and goals are stored in the `startup.user` collection. Local Atlas tests verified per-user isolation and persistence across a service restart.
+- [x] **Stores credentials in MongoDB** - Registration stores bcrypt password hashes and authentication tokens in MongoDB; plaintext passwords are not stored. Registration, login, logout, and token verification were tested locally against Atlas.
+- [ ] **Production deployment** - Deploy with `./deployService.sh -k <pem-key> -h <server-hostname> -s startup`, then verify the deployed API and persisted data.
 
 ## 🚀 WebSocket deliverable
 
