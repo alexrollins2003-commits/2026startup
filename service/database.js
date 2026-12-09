@@ -10,11 +10,15 @@ for (const field of ['hostname', 'userName', 'password']) {
 const uri = `mongodb+srv://${encodeURIComponent(config.userName)}:${encodeURIComponent(config.password)}@${config.hostname}`;
 const client = new MongoClient(uri);
 const database = client.db('startup');
+let userCollection;
 let connected = false;
 
 async function connectToDatabase() {
   await client.connect();
   await database.command({ ping: 1 });
+  userCollection = database.collection('user');
+  await userCollection.createIndex({ email: 1 }, { unique: true });
+  await userCollection.createIndex({ token: 1 }, { unique: true, sparse: true });
   connected = true;
   console.log('Connected to MongoDB database startup');
 }
@@ -26,4 +30,39 @@ function getDatabase() {
   return database;
 }
 
-module.exports = { connectToDatabase, getDatabase };
+function getUserCollection() {
+  if (!connected) {
+    throw new Error('MongoDB has not connected');
+  }
+  return userCollection;
+}
+
+function findUserByEmail(email) {
+  return getUserCollection().findOne({ email });
+}
+
+function findUserByToken(token) {
+  if (!token) return null;
+  return getUserCollection().findOne({ token });
+}
+
+function addUser(user) {
+  return getUserCollection().insertOne(user);
+}
+
+function updateUserToken(email, token) {
+  return getUserCollection().updateOne({ email }, { $set: { token } });
+}
+
+function removeUserToken(email) {
+  return getUserCollection().updateOne({ email }, { $unset: { token: '' } });
+}
+
+module.exports = {
+  connectToDatabase,
+  findUserByEmail,
+  findUserByToken,
+  addUser,
+  updateUserToken,
+  removeUserToken,
+};

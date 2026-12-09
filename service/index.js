@@ -13,7 +13,6 @@ const authCookieOptions = {
   sameSite: 'strict',
 };
 const budgetCategories = ['Housing', 'Food', 'Bills', 'Transportation', 'Entertainment'];
-const users = [];
 
 app.use(express.json());
 app.use(cookieParser());
@@ -25,22 +24,23 @@ app.use('/api', apiRouter);
 apiRouter.post('/auth/create', async (req, res) => {
   const credentials = getCredentials(req);
   if (!credentials) {
-    res.status(400).send({ msg: 'Email and password are required' });
+    res.status(400).send({ msg: 'Enter a valid email address and password' });
     return;
   }
-
-  if (users.some((user) => user.email === credentials.email)) {
-    res.status(409).send({ msg: 'Existing user' });
+  if (credentials.password.length < 8 || Buffer.byteLength(credentials.password, 'utf8') > 72) {
+    res.status(400).send({ msg: 'Password must be at least 8 characters and no more than 72 bytes' });
     return;
   }
 
   const user = await createUser(credentials.email, credentials.password);
-  if (users.some((existingUser) => existingUser.email === user.email)) {
+  try {
+    await DB.addUser(user);
+  } catch (error) {
+    if (error.code !== 11000) throw error;
     res.status(409).send({ msg: 'Existing user' });
     return;
   }
 
-  users.push(user);
   setAuthCookie(res, user.token);
   res.send({ email: user.email });
 });
@@ -52,22 +52,23 @@ apiRouter.post('/auth/login', async (req, res) => {
     return;
   }
 
-  const user = users.find((candidate) => candidate.email === credentials.email);
+  const user = await DB.findUserByEmail(credentials.email);
   if (!user || !(await bcrypt.compare(credentials.password, user.password))) {
     res.status(401).send({ msg: 'Unauthorized' });
     return;
   }
 
-  user.token = uuid.v4();
-  setAuthCookie(res, user.token);
+  const token = uuid.v4();
+  await DB.updateUserToken(user.email, token);
+  setAuthCookie(res, token);
   res.send({ email: user.email });
 });
 
-apiRouter.delete('/auth/logout', (req, res) => {
+apiRouter.delete('/auth/logout', async (req, res) => {
   const authToken = req.cookies[authCookieName];
-  const user = authToken && users.find((candidate) => candidate.token === authToken);
+  const user = await DB.findUserByToken(authToken);
   if (user) {
-    delete user.token;
+    await DB.removeUserToken(user.email);
   }
 
   res.clearCookie(authCookieName, {
@@ -117,7 +118,12 @@ startService();
 function getCredentials(req) {
   const email = req.body?.email;
   const password = req.body?.password;
-  if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+  if (
+    typeof email !== 'string'
+    || typeof password !== 'string'
+    || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    || !password
+  ) {
     return null;
   }
 
@@ -217,9 +223,9 @@ function setAuthCookie(res, authToken) {
   res.cookie(authCookieName, authToken, authCookieOptions);
 }
 
-function verifyAuth(req, res, next) {
+async function verifyAuth(req, res, next) {
   const authToken = req.cookies[authCookieName];
-  const user = authToken && users.find((candidate) => candidate.token === authToken);
+  const user = await DB.findUserByToken(authToken);
   if (!user) {
     res.status(401).send({ msg: 'Unauthorized' });
     return;

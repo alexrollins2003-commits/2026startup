@@ -150,7 +150,7 @@ export default function App() {
                 <label htmlFor="new-user-email">Email</label>
                 <input id="new-user-email" name="email" type="email" autoComplete="email" required />
                 <label htmlFor="new-user-password">Password</label>
-                <input id="new-user-password" name="password" type="password" autoComplete="new-password" required />
+                <input id="new-user-password" name="password" type="password" autoComplete="new-password" minLength={8} required />
                 <button type="submit">Create account</button>
               </form>
             </details>
