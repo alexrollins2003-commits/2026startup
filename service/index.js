@@ -2,6 +2,7 @@ const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const express = require('express');
 const uuid = require('uuid');
+const DB = require('./database.js');
 
 const app = express();
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
@@ -98,9 +99,20 @@ apiRouter.put('/data', verifyAuth, (req, res) => {
   res.send(userData);
 });
 
-app.listen(port, () => {
-  console.log(`Listening on port ${port}`);
-});
+async function startService() {
+  try {
+    await DB.connectToDatabase();
+  } catch (error) {
+    console.error(`Unable to connect to MongoDB: ${error.message}`);
+    process.exit(1);
+  }
+
+  app.listen(port, () => {
+    console.log(`Listening on port ${port}`);
+  });
+}
+
+startService();
 
 function getCredentials(req) {
   const email = req.body?.email;
