@@ -83,6 +83,23 @@ test('rejects missing authentication and untrusted origins', async (context) => 
   await waitForRejection(url, 'alice-token', 'client-a', 'https://untrusted.example', 403);
 });
 
+test('accepts the production startup subdomain origin', async (context) => {
+  const { server, peerProxy, url } = await createPeerServer();
+  context.after(() => closeServer(server, peerProxy));
+
+  const socket = openSocket(
+    url,
+    'alice-token',
+    'client-a',
+    'https://startup.spendhorizon.bid',
+  );
+  await new Promise((resolve, reject) => {
+    socket.once('open', resolve);
+    socket.once('error', reject);
+  });
+  socket.terminate();
+});
+
 test('sends updates only to other sessions for the authenticated user', async (context) => {
   const { server, peerProxy, url } = await createPeerServer();
   context.after(() => closeServer(server, peerProxy));
