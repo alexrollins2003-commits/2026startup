@@ -6,11 +6,18 @@ import { Dashboard } from './dashboard/dashboard';
 import { Budget } from './budget/budget';
 import { Goals } from './goals/goals';
 import { About } from './about/about';
+import {
+  connectLiveUpdates,
+  subscribeLiveUpdates,
+  USER_DATA_UPDATED_EVENT,
+} from './data/liveUpdates';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authMessage, setAuthMessage] = useState('');
+  const [liveUpdateStatus, setLiveUpdateStatus] = useState('');
+  const [liveUpdateMessage, setLiveUpdateMessage] = useState('');
   const authWindowRef = useRef(null);
 
   useEffect(() => {
@@ -44,6 +51,32 @@ export default function App() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setLiveUpdateStatus('');
+      setLiveUpdateMessage('');
+      return undefined;
+    }
+
+    const unsubscribe = subscribeLiveUpdates((event) => {
+      if (event.type === 'connection') {
+        setLiveUpdateStatus(event.status);
+      } else if (event.type === 'userDataUpdated') {
+        window.dispatchEvent(new Event(USER_DATA_UPDATED_EVENT));
+        setLiveUpdateMessage('Your budget was updated in another signed-in session.');
+      } else if (event.type === 'sessionEnded') {
+        setCurrentUser(null);
+        setAuthMessage('Your session ended in another tab. Sign in again to continue.');
+      }
+    });
+    const disconnect = connectLiveUpdates();
+
+    return () => {
+      unsubscribe();
+      disconnect();
+    };
+  }, [currentUser?.email]);
 
   function beginSession(email, displayName) {
     setCurrentUser({ email, displayName });
@@ -123,6 +156,11 @@ export default function App() {
               <button className="auth-trigger" type="button" popoverTarget="auth-window" popoverTargetAction="show">
                 Sign in
               </button>
+            )}
+            {currentUser && (
+              <span className="live-update-status" role="status" aria-live="polite">
+                {liveUpdateMessage || `Live updates ${liveUpdateStatus || 'connecting'}.`}
+              </span>
             )}
           </nav>
         </header>

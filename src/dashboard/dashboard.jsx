@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import './dashboard.css';
 import { budgetCategories, createDefaultUserData, loadUserData } from '../data/userData';
+import { USER_DATA_UPDATED_EVENT } from '../data/liveUpdates';
 import { SpendingChart } from './SpendingChart';
 
 function formatCurrency(cents) {
@@ -55,6 +56,27 @@ export function Dashboard({ displayName, userId }) {
 
     return () => {
       cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function refreshUserData() {
+      try {
+        const data = await loadUserData(userId);
+        if (!cancelled) {
+          setUserData(data);
+          setLoadError('');
+        }
+      } catch (error) {
+        if (!cancelled) setLoadError(error.message);
+      }
+    }
+
+    window.addEventListener(USER_DATA_UPDATED_EVENT, refreshUserData);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(USER_DATA_UPDATED_EVENT, refreshUserData);
     };
   }, [userId]);
 

@@ -6,6 +6,8 @@ let shouldConnect = false;
 let reconnectDelay = 1000;
 let reconnectTimer = null;
 
+export const USER_DATA_UPDATED_EVENT = 'spendHorizon:userDataUpdated';
+
 function publish(event) {
   for (const subscriber of subscribers) {
     subscriber(event);

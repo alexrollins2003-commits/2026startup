@@ -3,6 +3,7 @@ import { SavingsChart } from './SavingsChart';
 import { GoalItem } from './GoalItem';
 import './goals.css';
 import { loadUserData, saveUserData } from '../data/userData';
+import { USER_DATA_UPDATED_EVENT } from '../data/liveUpdates';
 
 function amountToCents(amount) {
   return Math.round(Number(amount || 0) * 100);
@@ -59,6 +60,27 @@ export function Goals({ userId }) {
 
     return () => {
       cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function refreshUserData() {
+      try {
+        const data = await loadUserData(userId);
+        if (!cancelled) {
+          setUserData(data);
+          setLoadError('');
+        }
+      } catch (error) {
+        if (!cancelled) setLoadError(error.message);
+      }
+    }
+
+    window.addEventListener(USER_DATA_UPDATED_EVENT, refreshUserData);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(USER_DATA_UPDATED_EVENT, refreshUserData);
     };
   }, [userId]);
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './budget.css';
 import { budgetCategories, loadUserData, saveUserData } from '../data/userData';
+import { USER_DATA_UPDATED_EVENT } from '../data/liveUpdates';
 import { ExpenseForm } from './ExpenseForm';
 
 function centsToAmount(cents) {
@@ -83,6 +84,36 @@ export function Budget({ userId }) {
 
     return () => {
       cancelled = true;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function refreshUserData() {
+      try {
+        const data = await loadUserData(userId);
+        if (cancelled) return;
+        setSavedData(data);
+        setIncome({
+          primaryPaycheck: centsToAmount(data.monthlyIncomeCents.primaryPaycheck),
+          otherIncome: centsToAmount(data.monthlyIncomeCents.otherIncome),
+        });
+        setCategoryBudgets(Object.fromEntries(
+          budgetCategories.map((category) => [
+            category,
+            centsToAmount(data.categoryBudgetsCents[category]),
+          ]),
+        ));
+        setLoadError('');
+      } catch (error) {
+        if (!cancelled) setLoadError(error.message);
+      }
+    }
+
+    window.addEventListener(USER_DATA_UPDATED_EVENT, refreshUserData);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(USER_DATA_UPDATED_EVENT, refreshUserData);
     };
   }, [userId]);
 
