@@ -51,3 +51,4 @@ Interesting things I have learned about React
 - Store financial data on the authenticated user's MongoDB document. The API uses the verified session to select the account, preserving per-user isolation.
 - `deployService.sh -s startup` stages `service/dbConfig.json` with the backend files; confirm the EC2 IP is allowed in Atlas Network Access before deploying.
 - The dashboard's budget pace compares each category's share of its monthly limit with the share of the calendar month elapsed. It accounts for the number of days in the current month and flags overspending separately; it is a simple guide, not a spending forecast.
+- Recurring bills are stored with each user's financial data as a monthly amount, category, and due day. The dashboard calculates the next due date from the local calendar, clamps dates like the 31st to a shorter month's last day, and highlights bills due within a week.

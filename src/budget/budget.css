@@ -57,6 +57,14 @@ body.budget-page .category-budget-fields > div {
   min-width: 620px;
 }
 
+.budget-page .recurring-bill-table-wrap {
+  overflow-x: auto;
+}
+
+.budget-page .recurring-bill-table-wrap table {
+  min-width: 560px;
+}
+
 .budget-page .expense-actions {
   white-space: nowrap;
 }
@@ -66,6 +74,14 @@ body.budget-page .category-budget-fields > div {
   margin: 0.15rem;
   padding: 0.45rem 0.65rem;
   border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.budget-page .recurring-bill-table-wrap .delete-action {
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  background: var(--slate-600);
   font-size: 0.85rem;
 }
 

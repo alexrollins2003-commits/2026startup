@@ -15,6 +15,29 @@ function currentMonthKey(today) {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 }
 
+function nextBillDueDate(dueDay, today) {
+  function dateInMonth(year, month) {
+    const lastDay = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, Math.min(dueDay, lastDay));
+  }
+
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const thisMonthDueDate = dateInMonth(today.getFullYear(), today.getMonth());
+  return thisMonthDueDate < todayStart
+    ? dateInMonth(today.getFullYear(), today.getMonth() + 1)
+    : thisMonthDueDate;
+}
+
+function daysUntilDate(date, today) {
+  const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const dateUtc = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.round((dateUtc - todayUtc) / 86400000);
+}
+
+function formatBillDate(date) {
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
 export function Dashboard({ displayName, userId }) {
   const [userData, setUserData] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -53,6 +76,12 @@ export function Dashboard({ displayName, userId }) {
   const budgetedCategories = budgetCategories.filter(
     (category) => Number(data.categoryBudgetsCents[category] || 0) > 0,
   );
+  const upcomingBills = data.recurringBills
+    .map((bill) => {
+      const dueDate = nextBillDueDate(Number(bill.dueDay), today);
+      return { ...bill, dueDate, daysUntilDue: daysUntilDate(dueDate, today) };
+    })
+    .sort((first, second) => first.daysUntilDue - second.daysUntilDue);
   const spentCents = currentExpenses.reduce((total, expense) => total + Number(expense.amountCents || 0), 0);
   const incomeCents = Object.values(data.monthlyIncomeCents)
     .reduce((total, amount) => total + Number(amount || 0), 0);
@@ -92,6 +121,40 @@ export function Dashboard({ displayName, userId }) {
             <strong>{formatCurrency(totalSavedCents)}</strong>
           </div>
         </div>
+      </section>
+
+      <section className="dashboard-bills">
+        <h2>Upcoming bills</h2>
+        {upcomingBills.length > 0 ? (
+          <ul className="dashboard-bill-list">
+            {upcomingBills.map((bill) => {
+              const dueLabel = bill.daysUntilDue === 0
+                ? 'Due today'
+                : `Due in ${bill.daysUntilDue} ${bill.daysUntilDue === 1 ? 'day' : 'days'}`;
+              return (
+                <li
+                  className="dashboard-bill-item"
+                  data-due-soon={bill.daysUntilDue <= 7}
+                  key={bill.id}
+                >
+                  <div>
+                    <strong>{bill.name}</strong>
+                    <span>{bill.category} · {formatCurrency(bill.amountCents)}</span>
+                  </div>
+                  <div className="dashboard-bill-due">
+                    <strong>{dueLabel}</strong>
+                    <span>{formatBillDate(bill.dueDate)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p>
+            Add monthly bills on the <NavLink to="/budget">Budget page</NavLink> to see upcoming
+            due dates here.
+          </p>
+        )}
       </section>
 
       <section className="dashboard-pacing">

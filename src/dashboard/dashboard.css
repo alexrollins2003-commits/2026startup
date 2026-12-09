@@ -48,6 +48,44 @@
   font-size: 0.95rem;
 }
 
+.dashboard-bill-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-bill-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--slate-200);
+  border-radius: 12px;
+  background: var(--gradient-summary-item);
+}
+
+.dashboard-bill-item > div,
+.dashboard-bill-due {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.dashboard-bill-item span {
+  color: var(--ink-500);
+  font-size: 0.9rem;
+}
+
+.dashboard-bill-due {
+  text-align: right;
+}
+
+.dashboard-bill-item[data-due-soon="true"] .dashboard-bill-due strong {
+  color: #a43e2c;
+}
+
 .dashboard-pacing-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));

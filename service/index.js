@@ -153,6 +153,7 @@ function createDefaultUserData() {
     categoryBudgetsCents: Object.fromEntries(budgetCategories.map((category) => [category, 0])),
     expenses: [],
     goals: [],
+    recurringBills: [],
   };
 }
 
@@ -168,6 +169,8 @@ function normalizeUserData(data) {
   if (!isRecord(data) || typeof data.profileName !== 'string') return null;
   if (!isRecord(data.monthlyIncomeCents) || !isRecord(data.categoryBudgetsCents)) return null;
   if (!Array.isArray(data.expenses) || !Array.isArray(data.goals)) return null;
+  const recurringBills = data.recurringBills ?? [];
+  if (!Array.isArray(recurringBills)) return null;
 
   const { primaryPaycheck, otherIncome } = data.monthlyIncomeCents;
   if (!isNonNegativeSafeInteger(primaryPaycheck) || !isNonNegativeSafeInteger(otherIncome)) return null;
@@ -178,6 +181,7 @@ function normalizeUserData(data) {
   ]));
   if (!Object.values(categoryBudgetsCents).every(isNonNegativeSafeInteger)) return null;
   if (!data.expenses.every(isValidExpense) || !data.goals.every(isValidGoal)) return null;
+  if (!recurringBills.every(isValidRecurringBill)) return null;
 
   return {
     schemaVersion: 1,
@@ -188,6 +192,13 @@ function normalizeUserData(data) {
     goals: data.goals.map((goal) => ({
       ...goal,
       contributions: goal.contributions ?? [],
+    })),
+    recurringBills: recurringBills.map((bill) => ({
+      id: bill.id,
+      name: bill.name,
+      amountCents: bill.amountCents,
+      category: bill.category,
+      dueDay: bill.dueDay,
     })),
   };
 }
@@ -213,6 +224,21 @@ function isValidGoal(goal) {
     && (goal.contributions === undefined || (
       Array.isArray(goal.contributions) && goal.contributions.every(isValidContribution)
     ));
+}
+
+function isValidRecurringBill(bill) {
+  return isRecord(bill)
+    && typeof bill.id === 'string'
+    && bill.id.length > 0
+    && typeof bill.name === 'string'
+    && bill.name.trim().length > 0
+    && bill.name.length <= 80
+    && Number.isSafeInteger(bill.amountCents)
+    && bill.amountCents > 0
+    && budgetCategories.includes(bill.category)
+    && Number.isInteger(bill.dueDay)
+    && bill.dueDay >= 1
+    && bill.dueDay <= 31;
 }
 
 function isValidContribution(contribution) {

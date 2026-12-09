@@ -33,6 +33,7 @@ export function createDefaultUserData() {
     ),
     expenses: [],
     goals: [],
+    recurringBills: [],
   };
 }
 
@@ -55,6 +56,7 @@ function normalizeUserData(data) {
     },
     expenses: Array.isArray(data.expenses) ? data.expenses : [],
     goals: Array.isArray(data.goals) ? data.goals : [],
+    recurringBills: Array.isArray(data.recurringBills) ? data.recurringBills : [],
   };
 }
 
@@ -70,13 +72,14 @@ function isUserDataDocument(data) {
     && typeof data.categoryBudgetsCents === 'object'
     && !Array.isArray(data.categoryBudgetsCents)
     && Array.isArray(data.expenses)
-    && Array.isArray(data.goals);
+    && Array.isArray(data.goals)
+    && (data.recurringBills === undefined || Array.isArray(data.recurringBills));
 }
 
 function hasFinancialData(data) {
   const income = Object.values(data.monthlyIncomeCents).some((amount) => Number(amount) > 0);
   const budgets = Object.values(data.categoryBudgetsCents).some((amount) => Number(amount) > 0);
-  return income || budgets || data.expenses.length > 0 || data.goals.length > 0;
+  return income || budgets || data.expenses.length > 0 || data.goals.length > 0 || data.recurringBills.length > 0;
 }
 
 async function ensureSuccessfulResponse(response, message) {

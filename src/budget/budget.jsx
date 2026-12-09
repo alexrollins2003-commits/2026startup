@@ -25,6 +25,15 @@ function createExpenseDraft() {
   };
 }
 
+function createBillDraft() {
+  return {
+    name: '',
+    amount: '',
+    category: 'Bills',
+    dueDay: '1',
+  };
+}
+
 function formatCurrency(cents) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
@@ -46,6 +55,7 @@ export function Budget({ userId }) {
   const [isLoading, setIsLoading] = useState(true);
   const [expenseDraft, setExpenseDraft] = useState(createExpenseDraft);
   const [editingExpenseId, setEditingExpenseId] = useState(null);
+  const [billDraft, setBillDraft] = useState(createBillDraft);
 
   useEffect(() => {
     let cancelled = false;
@@ -135,6 +145,31 @@ export function Budget({ userId }) {
       setExpenseDraft(createExpenseDraft());
       setEditingExpenseId(null);
     }
+  }
+
+  async function saveRecurringBill(event) {
+    event.preventDefault();
+    const bill = {
+      id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+      name: billDraft.name.trim(),
+      amountCents: amountToCents(billDraft.amount),
+      category: billDraft.category,
+      dueDay: Number(billDraft.dueDay),
+    };
+    const saved = await persistData(
+      { ...savedData, recurringBills: [bill, ...savedData.recurringBills] },
+      'Recurring bill saved.',
+    );
+    if (saved) setBillDraft(createBillDraft());
+  }
+
+  async function deleteRecurringBill(billId) {
+    if (!window.confirm('Delete this recurring bill?')) return;
+
+    await persistData(
+      { ...savedData, recurringBills: savedData.recurringBills.filter((bill) => bill.id !== billId) },
+      'Recurring bill deleted.',
+    );
   }
 
   function editExpense(expense) {
@@ -237,6 +272,90 @@ export function Budget({ userId }) {
             </div>
             <button type="submit">Save category limits</button>
           </form>
+        </section>
+
+        <section>
+          <h2>Recurring bills</h2>
+          <p>Track monthly bills and when they are due. Dates past the end of a month fall on its last day.</p>
+          <form onSubmit={saveRecurringBill}>
+            <label htmlFor="bill-name">Bill name</label>
+            <input
+              id="bill-name"
+              name="bill-name"
+              type="text"
+              maxLength="80"
+              value={billDraft.name}
+              onChange={(event) => setBillDraft({ ...billDraft, name: event.target.value })}
+              required
+            />
+            <label htmlFor="bill-category">Category</label>
+            <select
+              id="bill-category"
+              name="bill-category"
+              value={billDraft.category}
+              onChange={(event) => setBillDraft({ ...billDraft, category: event.target.value })}
+            >
+              {budgetCategories.map((category) => <option key={category}>{category}</option>)}
+            </select>
+            <label htmlFor="bill-amount">Monthly amount</label>
+            <input
+              id="bill-amount"
+              name="bill-amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={billDraft.amount}
+              onChange={(event) => setBillDraft({ ...billDraft, amount: event.target.value })}
+              required
+            />
+            <label htmlFor="bill-due-day">Due day of the month</label>
+            <input
+              id="bill-due-day"
+              name="bill-due-day"
+              type="number"
+              min="1"
+              max="31"
+              step="1"
+              value={billDraft.dueDay}
+              onChange={(event) => setBillDraft({ ...billDraft, dueDay: event.target.value })}
+              required
+            />
+            <button type="submit">Add recurring bill</button>
+          </form>
+          <div className="recurring-bill-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Bill</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Monthly amount</th>
+                  <th scope="col">Due day</th>
+                  <th scope="col"><span className="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {savedData.recurringBills.length ? savedData.recurringBills.map((bill) => (
+                  <tr key={bill.id}>
+                    <td>{bill.name}</td>
+                    <td>{bill.category}</td>
+                    <td>{formatCurrency(bill.amountCents)}</td>
+                    <td>{bill.dueDay}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="delete-action"
+                        onClick={() => deleteRecurringBill(bill.id)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                )) : (
+                  <tr><td colSpan="5">No recurring bills added yet.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section>
