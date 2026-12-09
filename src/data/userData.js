@@ -1,3 +1,5 @@
+import { getLiveUpdateClientId } from './liveUpdates';
+
 export const budgetCategories = [
   'Housing',
   'Food',
@@ -141,7 +143,10 @@ export async function saveUserData(data) {
 
   const response = await fetch('/api/data', {
     method: 'put',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Client-Id': getLiveUpdateClientId(),
+    },
     body: JSON.stringify(normalizeUserData(data)),
   });
   await ensureSuccessfulResponse(response, 'Unable to save account data');
