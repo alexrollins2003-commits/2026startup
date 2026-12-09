@@ -26,6 +26,11 @@ if [[ ! -f "$key" ]]; then
 fi
 
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ ! -f "$project_dir/service/dbConfig.json" ]]; then
+    printf "MongoDB credentials file not found: service/dbConfig.json\n" >&2
+    exit 1
+fi
+
 cd "$project_dir"
 
 printf "\n----> Deploying %s to %s\n" "$service" "$hostname"
@@ -43,6 +48,7 @@ trap 'rm -rf -- "$staging_dir"' EXIT
 mkdir -p "$staging_dir/public"
 cp -R dist/. "$staging_dir/public/"
 cp service/index.js service/package.json service/package-lock.json "$staging_dir/"
+cp service/dbConfig.json "$staging_dir/"
 
 printf "\n----> Replace the service files on the target\n"
 ssh -i "$key" "ubuntu@$hostname" \
