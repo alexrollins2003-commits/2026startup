@@ -3,6 +3,7 @@ import './budget.css';
 import { budgetCategories, loadUserData, saveUserData } from '../data/userData';
 import { USER_DATA_UPDATED_EVENT } from '../data/liveUpdates';
 import { ExpenseForm } from './ExpenseForm';
+import { downloadExpensesCsv } from './expenseCsv.mjs';
 
 function centsToAmount(cents) {
   return (cents / 100).toFixed(2);
@@ -411,6 +412,14 @@ export function Budget({ userId }) {
             onSubmit={saveExpense}
             onCancel={cancelExpenseEdit}
           />
+          <button
+            type="button"
+            className="export-expenses-action"
+            disabled={savedData.expenses.length === 0}
+            onClick={() => downloadExpensesCsv(savedData.expenses)}
+          >
+            Export all expenses (CSV)
+          </button>
           <div className="expense-filters">
             <div>
               <label htmlFor="expense-search">Search expenses</label>

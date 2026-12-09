@@ -57,6 +57,18 @@ body.budget-page .category-budget-fields > div {
   margin: 1.25rem 0 0.75rem;
 }
 
+.budget-page .export-expenses-action {
+  margin-top: 0.9rem;
+  border: 1px solid var(--sea-600);
+  background: transparent;
+  color: var(--sea-700);
+}
+
+.budget-page .export-expenses-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .budget-page .expense-filters > div {
   display: grid;
   gap: 0.3rem;

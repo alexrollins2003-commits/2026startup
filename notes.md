@@ -57,3 +57,4 @@ Interesting things I have learned about React
 - Dashboard insights should be derived from the signed-in user's recorded expenses. When there is no current-month spending, show an honest empty state rather than a fabricated activity feed.
 - Keep account screens grounded in saved user data. Remove incomplete suggestion endpoints and avoid illustrative balances that could be mistaken for real account activity.
 - Transaction search and category filters should be derived from the saved expense list so they never mutate the financial record.
+- Transaction exports should preserve exact cents as decimal currency, quote CSV fields correctly, and neutralize spreadsheet formulas in user-entered text.
