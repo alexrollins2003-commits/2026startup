@@ -60,6 +60,7 @@ export function Budget({ userId }) {
   const [expenseSearch, setExpenseSearch] = useState('');
   const [expenseCategoryFilter, setExpenseCategoryFilter] = useState('');
   const [billDraft, setBillDraft] = useState(createBillDraft);
+  const [editingBillId, setEditingBillId] = useState(null);
   const searchTerm = expenseSearch.trim().toLowerCase();
   const visibleExpenses = (savedData?.expenses ?? []).filter((expense) => {
     const matchesSearch = !searchTerm || [
@@ -193,27 +194,55 @@ export function Budget({ userId }) {
 
   async function saveRecurringBill(event) {
     event.preventDefault();
+    const wasEditing = Boolean(editingBillId);
     const bill = {
-      id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
+      id: editingBillId ?? globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
       name: billDraft.name.trim(),
       amountCents: amountToCents(billDraft.amount),
       category: billDraft.category,
       dueDay: Number(billDraft.dueDay),
     };
+    const recurringBills = editingBillId
+      ? savedData.recurringBills.map((item) => item.id === editingBillId ? bill : item)
+      : [bill, ...savedData.recurringBills];
     const saved = await persistData(
-      { ...savedData, recurringBills: [bill, ...savedData.recurringBills] },
-      'Recurring bill saved.',
+      { ...savedData, recurringBills },
+      wasEditing ? 'Recurring bill updated.' : 'Recurring bill saved.',
     );
-    if (saved) setBillDraft(createBillDraft());
+    if (saved) {
+      setBillDraft(createBillDraft());
+      setEditingBillId(null);
+    }
+  }
+
+  function editRecurringBill(bill) {
+    setEditingBillId(bill.id);
+    setBillDraft({
+      name: bill.name,
+      amount: centsToAmount(bill.amountCents),
+      category: bill.category,
+      dueDay: String(bill.dueDay),
+    });
+    setStatusMessage('');
+  }
+
+  function cancelBillEdit() {
+    setEditingBillId(null);
+    setBillDraft(createBillDraft());
+    setStatusMessage('Bill edit canceled.');
   }
 
   async function deleteRecurringBill(billId) {
     if (!window.confirm('Delete this recurring bill?')) return;
 
-    await persistData(
+    const saved = await persistData(
       { ...savedData, recurringBills: savedData.recurringBills.filter((bill) => bill.id !== billId) },
       'Recurring bill deleted.',
     );
+    if (saved && editingBillId === billId) {
+      setEditingBillId(null);
+      setBillDraft(createBillDraft());
+    }
   }
 
   function editExpense(expense) {
@@ -319,7 +348,7 @@ export function Budget({ userId }) {
         </section>
 
         <section>
-          <h2>Recurring bills</h2>
+          <h2>{editingBillId ? 'Edit recurring bill' : 'Recurring bills'}</h2>
           <p>Track monthly bills and when they are due. Dates past the end of a month fall on its last day.</p>
           <form onSubmit={saveRecurringBill}>
             <label htmlFor="bill-name">Bill name</label>
@@ -364,7 +393,12 @@ export function Budget({ userId }) {
               onChange={(event) => setBillDraft({ ...billDraft, dueDay: event.target.value })}
               required
             />
-            <button type="submit">Add recurring bill</button>
+            <div className="expense-form-actions">
+              <button type="submit">{editingBillId ? 'Save recurring bill' : 'Add recurring bill'}</button>
+              {editingBillId && (
+                <button type="button" className="secondary-action" onClick={cancelBillEdit}>Cancel</button>
+              )}
+            </div>
           </form>
           <div className="recurring-bill-table-wrap">
             <table>
@@ -384,10 +418,18 @@ export function Budget({ userId }) {
                     <td>{bill.category}</td>
                     <td>{formatCurrency(bill.amountCents)}</td>
                     <td>{bill.dueDay}</td>
-                    <td>
+                    <td className="bill-actions">
+                      <button
+                        type="button"
+                        aria-label={`Edit ${bill.name}`}
+                        onClick={() => editRecurringBill(bill)}
+                      >
+                        Edit
+                      </button>
                       <button
                         type="button"
                         className="delete-action"
+                        aria-label={`Delete ${bill.name}`}
                         onClick={() => deleteRecurringBill(bill.id)}
                       >
                         Delete
