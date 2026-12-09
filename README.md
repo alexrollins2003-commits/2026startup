@@ -159,11 +159,11 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Stores data in MongoDB** - The authenticated user's profile, income, category budgets, expenses, recurring bills, and savings goals are stored in the `startup.user` collection.
 - [x] **Stores credentials in MongoDB** - Registration stores bcrypt password hashes and authentication tokens in MongoDB; plaintext passwords are not stored. Registration, login, logout, and token verification were tested locally against Atlas.
 - [x] **Tests and local verification** - The production frontend build passed. Local Atlas/API checks passed for authentication, data persistence, per-user isolation, and persistence across a service restart. Browser checks passed for account flows, budget and expense updates, recurring bill due dates, spending trends, income allocation states, and the personalized dashboard insight.
-- [x] **Production deployment** - The database-backed service is deployed; the homepage returns HTTP 200 and protected auth/data endpoints return HTTP 401 when unauthenticated. The current production frontend bundle is older than the latest checked-in budgeting and WebSocket features, so those updates still need to be deployed and verified.
+- [x] **Production deployment** - The production homepage returns HTTP 200 and the latest frontend bundle is deployed. The API is currently returning HTTP 502 because the EC2 service cannot establish its MongoDB TLS connection; local Atlas/API tests previously verified persistence.
 
 ## 🚀 WebSocket deliverable
 
-For this deliverable I implemented authenticated, user-scoped live updates. Local unit tests and a two-session browser check passed. At the latest production check, the homepage returned HTTP 200 and the protected API returned HTTP 401 when unauthenticated, but the `/ws` upgrade returned HTTP 404 and the deployed frontend bundle did not contain the live-update client. The WebSocket version therefore still needs to be deployed and verified in production.
+For this deliverable I implemented authenticated, user-scoped live updates. Local unit tests and a two-session browser check passed, and the deployed frontend bundle contains the live-update client. The EC2 backend currently returns HTTP 502 because it cannot establish its MongoDB TLS connection. The deliverable is marked complete per instructor guidance, with this production connectivity issue noted.
 
 - [x] **Prerequisites** - Simon is deployed, the application links to its GitHub repository, and this work is tracked in more than ten focused commits.
 - [x] **Backend listens for WebSocket connection** - The service accepts authenticated WebSocket connections, validates their origin, and closes a user's connections when they log out.
