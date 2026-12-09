@@ -43,10 +43,13 @@ sequenceDiagram
 
 - Track monthly income and expenses.
 - Categorize expenses such as rent, food, bills, and entertainment.
+- Compare category spending with the month’s progress and get ahead-of-pace or over-budget warnings.
+- Track recurring monthly bills and see their upcoming due dates.
 - Create savings goals for future purchases.
 - Calculate how long it will take to reach a savings goal based on the user's current budget.
 - Suggest areas where the user could spend less to reach their goals faster.
-- View graphs that show spending and saving progress over time.
+- View six-month spending trends and savings progress over time.
+- Compare planned category limits with income and see a personalized spending insight.
 
 ### Technologies
 
@@ -63,7 +66,7 @@ I am going to use the required technologies in the following ways.
   [Frankfurter API](https://frankfurter.dev/) to get current currency exchange
   rates for savings goals involving other currencies.
 
-- **DB/Login** - Store user account information along with each user's income, expenses, savings goals, and financial history.
+- **DB/Login** - Store user account information along with each user's income, expenses, recurring bills, savings goals, and financial history.
 
 - **WebSocket** - Send real-time notifications to users, such as notifying them when they reach a savings milestone.
 
@@ -98,7 +101,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits) - GitHub commits are complete, but Simon deployment and the final GitHub link still need to be confirmed.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits) - Simon is deployed, the startup GitHub link is present, and development work is tracked in Git commits.
 - [x] **HTML pages** - Created `index.html`, `budget.html`, `goals.html`, and `about.html`.
 - [x] **Proper HTML element usage** - Used semantic elements including `header`, `nav`, `main`, `section`, `form`, `table`, `figure`, and `footer`.
 - [x] **Links** - Added navigation links between all four application pages.
@@ -135,7 +138,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
 - [x] **Prerequisites** - Simon is deployed, the Startup GitHub repository is linked in the application footer, and development work is tracked in Git commits.
-- [x] **Application functionality implemented or mocked** - Added password-free mock sign-in and per-user localStorage for income, category limits, expenses, and goals. Users can manage budgets and expenses, edit goals, record contributions, and view Dashboard totals and savings history. Suggestions, currency conversion, and live updates remain static placeholders; no live integrations are included.
+- [x] **Application functionality implemented or mocked** - Added password-free mock sign-in and per-user localStorage for income, category limits, expenses, and goals. Users can manage budgets and expenses, edit goals, record contributions, and view Dashboard totals and savings history. Suggestions remain a placeholder; currency conversion uses Frankfurter, and dashboard insights are derived from the signed-in user's spending. A WebSocket connection has not been implemented.
 - [x] **React hooks** - Used `useState` for authentication, budgets, expenses, goals, and other reactive UI state. Used `useEffect` to synchronize sign-in and sign-out changes across browser tabs with a cleaned-up `storage` event listener.
 - [x] **README documentation** - Documented the React P2 implementation and completion status in this section of the Startup README.
 
@@ -143,7 +146,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [x] **Prerequisites** - Simon responds at [simon.cs260.click](https://simon.cs260.click), and the application footer links to this startup GitHub repository. The repository has an established commit history; the service-deliverable commits still need to be pushed before final submission.
+- [x] **Prerequisites** - Simon responds at [simon.cs260.click](https://simon.cs260.click), the application footer links to this startup GitHub repository, and the service-deliverable commits are pushed to GitHub.
 - [x] **Node.js/Express HTTP service** - Added a separate backend package in `service/`. Express listens on port 4000, parses JSON, and is configured to serve static files from `service/public`.
 - [x] **Static middleware for frontend** - Express static middleware serves the production frontend bundle from `service/public`. The deployed homepage is available at [spendhorizon.bid](https://spendhorizon.bid).
 - [x] **Calls to third party endpoints** - The Goals page fetches the current USD/EUR reference rate from Frankfurter and uses it to calculate a conversion, with loading and error messages.
@@ -156,10 +159,11 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] **Prerequisites** - The Simon deployment and startup GitHub link are in place. The database-backed service still needs production deployment and the current commits pushed.
-- [x] **Stores data in MongoDB** - The authenticated user's profile, income, budgets, expenses, and goals are stored in the `startup.user` collection. Local Atlas tests verified per-user isolation and persistence across a service restart.
+- [x] **Prerequisites** - Simon is deployed, the startup GitHub link is in place, and the ten implementation commits are pushed to GitHub.
+- [x] **Stores data in MongoDB** - The authenticated user's profile, income, category budgets, expenses, recurring bills, and savings goals are stored in the `startup.user` collection.
 - [x] **Stores credentials in MongoDB** - Registration stores bcrypt password hashes and authentication tokens in MongoDB; plaintext passwords are not stored. Registration, login, logout, and token verification were tested locally against Atlas.
-- [ ] **Production deployment** - Deploy with `./deployService.sh -k <pem-key> -h <server-hostname> -s startup`, then verify the deployed API and persisted data.
+- [x] **Tests and local verification** - The production frontend build passed. Local Atlas/API checks passed for authentication, data persistence, per-user isolation, and persistence across a service restart. Browser checks passed for account flows, budget and expense updates, recurring bill due dates, spending trends, income allocation states, and the personalized dashboard insight.
+- [x] **Production deployment** - Deployed the database-backed service. The HTTPS homepage returns 200, protected auth/data endpoints return the expected 401 when unauthenticated, and the production bundle contains the new budgeting features. Authenticated production writes were not independently tested; local Atlas/API tests verified persistence.
 
 ## 🚀 WebSocket deliverable
 
