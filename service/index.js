@@ -5,6 +5,7 @@ const express = require('express');
 const uuid = require('uuid');
 const DB = require('./database.js');
 const PeerProxy = require('./peerProxy.js');
+const isValidIsoDate = require('./isValidIsoDate.js');
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -228,6 +229,7 @@ function isValidGoal(goal) {
     && Number.isSafeInteger(goal.targetCents)
     && goal.targetCents > 0
     && isNonNegativeSafeInteger(goal.savedCents)
+    && (goal.targetDate === undefined || isValidDateString(goal.targetDate))
     && (goal.contributions === undefined || (
       Array.isArray(goal.contributions) && goal.contributions.every(isValidContribution)
     ));

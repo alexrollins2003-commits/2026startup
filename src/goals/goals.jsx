@@ -22,7 +22,7 @@ function createGoalId() {
 }
 
 function createGoalDraft() {
-  return { name: '', targetAmount: '', savedAmount: '0.00' };
+  return { name: '', targetAmount: '', savedAmount: '0.00', targetDate: '' };
 }
 
 function todayAsInputValue() {
@@ -157,6 +157,7 @@ export function Goals({ userId }) {
       targetCents,
       savedCents,
       contributions: existingGoal?.contributions ?? [],
+      ...(goalDraft.targetDate ? { targetDate: goalDraft.targetDate } : {}),
     };
     const goals = editingGoalId
       ? userData.goals.map((item) => item.id === editingGoalId ? goal : item)
@@ -178,6 +179,7 @@ export function Goals({ userId }) {
       name: goal.name,
       targetAmount: centsToAmount(goal.targetCents),
       savedAmount: centsToAmount(goal.savedCents),
+      targetDate: goal.targetDate || '',
     });
     setStatusMessage('');
   }
@@ -294,6 +296,14 @@ export function Goals({ userId }) {
             value={goalDraft.savedAmount}
             onChange={(event) => setGoalDraft({ ...goalDraft, savedAmount: event.target.value })}
             required
+          />
+          <label htmlFor="goal-target-date">Target date (optional)</label>
+          <input
+            id="goal-target-date"
+            name="goal-target-date"
+            type="date"
+            value={goalDraft.targetDate}
+            onChange={(event) => setGoalDraft({ ...goalDraft, targetDate: event.target.value })}
           />
           <div className="goal-editor-actions">
             <button type="submit">{editingGoalId ? 'Save changes' : 'Create goal'}</button>

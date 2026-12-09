@@ -63,6 +63,13 @@
   font-size: 0.85rem;
 }
 
+.body .goals-page .goal-target-plan {
+  margin: 0 0 1rem;
+  color: var(--sea-700);
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
 .body .goals-page .goal-actions,
 .body .goals-page .goal-editor-actions {
   display: flex;

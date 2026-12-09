@@ -59,3 +59,4 @@ Interesting things I have learned about React
 - Transaction search and category filters should be derived from the saved expense list so they never mutate the financial record.
 - Transaction exports should preserve exact cents as decimal currency, quote CSV fields correctly, and neutralize spreadsheet formulas in user-entered text.
 - Recurring bill reminders remain useful only when their amount, category, and due date are easy to correct as the bill changes.
+- A savings goal deadline can be optional so existing goals remain valid; validate calendar dates rather than trusting the browser's date input alone.
