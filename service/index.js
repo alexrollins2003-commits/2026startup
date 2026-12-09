@@ -229,7 +229,7 @@ function isValidGoal(goal) {
     && Number.isSafeInteger(goal.targetCents)
     && goal.targetCents > 0
     && isNonNegativeSafeInteger(goal.savedCents)
-    && (goal.targetDate === undefined || isValidDateString(goal.targetDate))
+    && (goal.targetDate === undefined || isValidIsoDate(goal.targetDate))
     && (goal.contributions === undefined || (
       Array.isArray(goal.contributions) && goal.contributions.every(isValidContribution)
     ));
