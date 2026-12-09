@@ -77,6 +77,10 @@ export function Dashboard({ displayName, userId }) {
   const budgetedCategories = budgetCategories.filter(
     (category) => Number(data.categoryBudgetsCents[category] || 0) > 0,
   );
+  const budgetedCents = budgetCategories.reduce(
+    (total, category) => total + Number(data.categoryBudgetsCents[category] || 0),
+    0,
+  );
   const upcomingBills = data.recurringBills
     .map((bill) => {
       const dueDate = nextBillDueDate(Number(bill.dueDay), today);
@@ -86,6 +90,10 @@ export function Dashboard({ displayName, userId }) {
   const spentCents = currentExpenses.reduce((total, expense) => total + Number(expense.amountCents || 0), 0);
   const incomeCents = Object.values(data.monthlyIncomeCents)
     .reduce((total, amount) => total + Number(amount || 0), 0);
+  const unassignedCents = incomeCents - budgetedCents;
+  const allocationStatus = unassignedCents < 0
+    ? 'overplanned'
+    : unassignedCents === 0 ? 'balanced' : 'unassigned';
   const availableCents = incomeCents - spentCents;
   const totalSavedCents = data.goals
     .reduce((total, goal) => total + Number(goal.savedCents || 0), 0);
@@ -122,6 +130,40 @@ export function Dashboard({ displayName, userId }) {
             <strong>{formatCurrency(totalSavedCents)}</strong>
           </div>
         </div>
+      </section>
+
+      <section className="dashboard-allocation" data-status={allocationStatus}>
+        <h2>Monthly income plan</h2>
+        {incomeCents === 0 && budgetedCents === 0 ? (
+          <p>
+            Add your monthly income and category limits on the{' '}
+            <NavLink to="/budget">Budget page</NavLink> to review your plan.
+          </p>
+        ) : (
+          <>
+            <div className="dashboard-allocation-totals">
+              <span>Income: {formatCurrency(incomeCents)}</span>
+              <span>Category limits: {formatCurrency(budgetedCents)}</span>
+            </div>
+            {incomeCents > 0 && (
+              <>
+                <progress
+                  aria-label="Monthly income allocated to category limits"
+                  max={incomeCents}
+                  value={Math.min(budgetedCents, incomeCents)}
+                />
+                <p>{Math.round((budgetedCents / incomeCents) * 100)}% of income planned</p>
+              </>
+            )}
+            <strong className="dashboard-allocation-status">
+              {unassignedCents < 0
+                ? `Category plans exceed income by ${formatCurrency(-unassignedCents)}`
+                : unassignedCents === 0
+                  ? 'Every dollar is assigned to a category'
+                  : `${formatCurrency(unassignedCents)} left to assign`}
+            </strong>
+          </>
+        )}
       </section>
 
       <section className="dashboard-bills">
