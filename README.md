@@ -2,7 +2,7 @@
 
 [My Notes](notes.md)
 
-Spend Horizon is a budgeting app that helps users track their income, expenses, and savings. Users can see where their money is going, set goals for future purchases, and find out how long it will take to afford them. The app will also provide suggestions for saving money and use graphs to show spending and saving progress over time.
+Spend Horizon helps users plan a monthly budget, track expenses and recurring bills, and make progress toward savings goals. It presents spending trends and budget insights based on saved financial data, and keeps a user's signed-in browser sessions in sync with live updates.
 
 > [!NOTE]
 > This is a template for your startup application. You must modify this `README.md` file for each phase of your development. You only need to fill in the section for each deliverable when that deliverable is submitted in Canvas. Without completing the section for a deliverable, the TA will not know what to look for when grading your submission. Feel free to add additional information to each deliverable description, but make sure you at least have the list of rubric items and a description of what you did for each item.
@@ -12,7 +12,7 @@ Spend Horizon is a budgeting app that helps users track their income, expenses, 
 
 ### Elevator pitch
 
-Spend Horizon is a budgeting app that helps you plan for what’s next, not just track what you’ve already spent. Enter your income and monthly expenses to see where your money is going, track your progress over time, and plan for future purchases. Whether you’re saving for a car, a trip, or something else, Spend Horizon estimates how long it will take to reach your goal and helps you find ways to get there faster.
+Spend Horizon helps you plan for what’s next, not just track what you’ve already spent. Enter income and monthly expenses to see where your money is going, review trends over time, and set savings goals with optional deadlines. The app estimates a monthly savings pace for a deadline and syncs budget changes between your signed-in sessions.
 
 ### Design
 
@@ -45,35 +45,31 @@ sequenceDiagram
 - Categorize expenses such as rent, food, bills, and entertainment.
 - Compare category spending with the month’s progress and get ahead-of-pace or over-budget warnings.
 - Track recurring monthly bills and see their upcoming due dates.
+- Edit recurring bill amounts, categories, and due dates as they change.
 - Create savings goals for future purchases.
-- Calculate how long it will take to reach a savings goal based on the user's current budget.
+- Set an optional savings-goal deadline and see the monthly contribution needed to reach it.
 - Search and filter expenses and export them to CSV.
 - View six-month spending trends and savings progress over time.
 - Compare planned category limits with income and see a personalized spending insight.
+- Receive live updates in other signed-in sessions when saved budget data changes.
 
 ### Technologies
 
-I am going to use the required technologies in the following ways.
+The application uses the required technologies in the following ways.
 
-- **HTML** - Provide the structure for pages such as the dashboard, budget, savings goals, and login page.
+- **HTML** - Provide the structure for the dashboard, budget, savings goals, and sign-in views rendered by the React application.
 
-- **CSS** - Style the website, graphs, buttons, savings progress bars, and page layouts. CSS will also make the website responsive to different screen sizes.
+- **CSS** - Style the website, graphs, buttons, savings progress bars, and responsive page layouts.
 
-- **React** - Create reusable components for expenses, savings goals, graphs, and other parts of the website. React will also handle navigation between pages and update displayed information when the user changes their budget.
+- **React** - Provide reusable components for expenses, savings goals, graphs, and shared navigation between the Dashboard, Budget, Goals, and About pages.
 
-- **Service** - Provide backend endpoints for creating accounts, logging in,
-  managing expenses, and managing savings goals. The service will also use the
-  [Frankfurter API](https://frankfurter.dev/) to get current currency exchange
-  rates for savings goals involving other currencies.
+- **Service** - Provide Express endpoints for account creation, sign-in, session management, and authenticated financial data. The Goals page uses the [Frankfurter API](https://frankfurter.dev/) for reference currency exchange rates.
 
-- **DB/Login** - Store user account information along with each user's income, expenses, recurring bills, savings goals, and financial history.
+- **DB/Login** - Store account credentials as bcrypt hashes and persist each user's income, expenses, recurring bills, savings goals, and session token in MongoDB.
 
-- **WebSocket** - Notify other signed-in sessions when a user's saved budget data changes, then refresh that user's data from the authenticated service.
+- **WebSocket** - Notify a user's other signed-in sessions when saved budget data changes; the receiving session then retrieves current data through the authenticated service.
 
 ## 🚀 Specification Deliverable
-
-> [!NOTE]
-> Fill in this sections as the submission artifact for this deliverable. You can refer to this [example](https://github.com/webprogramming260/startup-example/blob/main/README.md) for inspiration.
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
@@ -83,9 +79,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 - [x] A concise and compelling elevator pitch - I created an elevator pitch explaining how Spend Horizon helps users track their budget and plan for future purchases.
 
-- [x] Description of key features - I described features including expense tracking, savings goals, savings suggestions, and graphs showing financial progress.
+- [x] Description of key features - I described expense and bill tracking, budget insights, savings goals, expense exports, live updates, and financial trends.
 
-- [x] Description of how you will use each technology including your 3rd party API and use of WebSocket - I described how HTML, CSS, React, backend services, a database, and WebSocket will be used. I also included the Frankfurter API for currency exchange rates.
+- [x] Description of technology use, third-party API, and WebSocket - I described how the application uses HTML, CSS, React, backend services, MongoDB, the Frankfurter API, and WebSocket updates.
 
 - [x] One or more rough sketches of your application. Images must be embedded in this file using Markdown image references. - I created and embedded sketches for the dashboard, budget page, and savings goals page.
 
@@ -102,15 +98,15 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
 - [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits) - Simon is deployed, the startup GitHub link is present, and development work is tracked in Git commits.
-- [x] **HTML pages** - Created `index.html`, `budget.html`, `goals.html`, and `about.html`.
+- [x] **HTML pages** - Created the initial `index.html`, `budget.html`, `goals.html`, and `about.html` page layouts, then migrated the application pages into React routes.
 - [x] **Proper HTML element usage** - Used semantic elements including `header`, `nav`, `main`, `section`, `form`, `table`, `figure`, and `footer`.
 - [x] **Links** - Added navigation links between all four application pages.
 - [x] **Text** - Added descriptions, financial summaries, budget content, savings goals, and About page content.
-- [x] **3rd party API placeholder** - Added a Frankfurter currency conversion placeholder and a financial tip service placeholder.
+- [x] **Third-party API** - The initial currency-conversion mock was replaced with a live Frankfurter reference-rate integration; the unfinished financial-tip placeholder was removed.
 - [x] **Images** - Added the horizon image to each application page.
-- [x] **Login placeholder** - Added a name and password login form to `index.html`.
-- [x] **DB data placeholder** - Added placeholder data for income, expenses, savings goals, totals, and monthly savings history.
-- [x] **WebSocket placeholder** - Added a live updates section with a future WebSocket connection placeholder.
+- [x] **Login and account management** - Replaced the initial login mock with registration, sign-in, sign-out, and session verification through the backend.
+- [x] **Database-backed financial data** - Replaced sample income, expenses, savings goals, and history with per-user MongoDB data.
+- [x] **WebSocket updates** - Replaced the initial live-update placeholder with authenticated cross-session budget notifications.
 
 ## 🚀 CSS deliverable
 
@@ -163,11 +159,11 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [x] **Stores data in MongoDB** - The authenticated user's profile, income, category budgets, expenses, recurring bills, and savings goals are stored in the `startup.user` collection.
 - [x] **Stores credentials in MongoDB** - Registration stores bcrypt password hashes and authentication tokens in MongoDB; plaintext passwords are not stored. Registration, login, logout, and token verification were tested locally against Atlas.
 - [x] **Tests and local verification** - The production frontend build passed. Local Atlas/API checks passed for authentication, data persistence, per-user isolation, and persistence across a service restart. Browser checks passed for account flows, budget and expense updates, recurring bill due dates, spending trends, income allocation states, and the personalized dashboard insight.
-- [x] **Production deployment** - Deployed the database-backed service. The HTTPS homepage returns 200, protected auth/data endpoints return the expected 401 when unauthenticated, and the production bundle contains the new budgeting features. Authenticated production writes were not independently tested; local Atlas/API tests verified persistence.
+- [x] **Production deployment** - The database-backed service is deployed; the homepage returns HTTP 200 and protected auth/data endpoints return HTTP 401 when unauthenticated. The current production frontend bundle is older than the latest checked-in budgeting and WebSocket features, so those updates still need to be deployed and verified.
 
 ## 🚀 WebSocket deliverable
 
-For this deliverable I implemented authenticated, user-scoped live updates. The production deployment still needs to be updated with this WebSocket version.
+For this deliverable I implemented authenticated, user-scoped live updates. Local unit tests and a two-session browser check passed. At the latest production check, the homepage returned HTTP 200 and the protected API returned HTTP 401 when unauthenticated, but the `/ws` upgrade returned HTTP 404 and the deployed frontend bundle did not contain the live-update client. The WebSocket version therefore still needs to be deployed and verified in production.
 
 - [x] **Prerequisites** - Simon is deployed, the application links to its GitHub repository, and this work is tracked in more than ten focused commits.
 - [x] **Backend listens for WebSocket connection** - The service accepts authenticated WebSocket connections, validates their origin, and closes a user's connections when they log out.
