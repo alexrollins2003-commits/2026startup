@@ -90,18 +90,3 @@ body.budget-page .save-message {
   color: var(--sea-700);
   font-weight: 700;
 }
-
-body.budget-page .page-shell .suggestion-box {
-  padding: 1rem 1.1rem;
-  border-radius: 14px;
-  background: var(--gradient-budget-suggestion);
-  border: 1px solid var(--slate-200);
-}
-
-body.budget-page .page-shell .suggestion-box p {
-  margin-bottom: 0.4rem;
-}
-
-body.budget-page .page-shell .suggestion-box strong {
-  color: var(--sea-700);
-}

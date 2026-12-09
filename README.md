@@ -138,7 +138,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
 - [x] **Prerequisites** - Simon is deployed, the Startup GitHub repository is linked in the application footer, and development work is tracked in Git commits.
-- [x] **Application functionality implemented or mocked** - Added password-free mock sign-in and per-user localStorage for income, category limits, expenses, and goals. Users can manage budgets and expenses, edit goals, record contributions, and view Dashboard totals and savings history. Suggestions remain a placeholder; currency conversion uses Frankfurter, and dashboard insights are derived from the signed-in user's spending. A WebSocket connection has not been implemented.
+- [x] **Application functionality** - Users register and sign in through the authenticated MongoDB service, then manage income, category limits, expenses, recurring bills, and savings goals. The dashboard shows budget pacing, upcoming bills, spending trends, income allocation, and personalized insights. The landing page describes real features without displaying sample account balances, and the unfinished suggestions placeholder has been removed.
 - [x] **React hooks** - Used `useState` for authentication, budgets, expenses, goals, and other reactive UI state. Used `useEffect` to synchronize sign-in and sign-out changes across browser tabs with a cleaned-up `storage` event listener.
 - [x] **README documentation** - Documented the React P2 implementation and completion status in this section of the Startup README.
 

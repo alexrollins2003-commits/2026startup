@@ -433,13 +433,6 @@ export function Budget({ userId }) {
 
       {saveError && <p className="save-message" role="alert">Unable to save your changes: {saveError}</p>}
       {statusMessage && <p className="save-message" role="status" aria-live="polite">{statusMessage}</p>}
-
-      <section className="suggestion-box">
-        <h2>Suggestions</h2>
-        <p><strong>Tip:</strong> A future service call will review category totals and suggest a way to save.</p>
-        <p>Example response: cutting flexible dining by $35 would move your goal forward by 5 days.</p>
-        <p>Third-party service placeholder: <code>fetch('/api/suggestions?month=2026-09')</code></p>
-      </section>
     </main>
   );
 }

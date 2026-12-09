@@ -261,29 +261,12 @@ function LoginPrompt() {
         </button>
       </div>
       <section className="landing-preview" aria-labelledby="landing-preview-title">
-        <div className="landing-preview-heading">
-          <h2 id="landing-preview-title">A sample monthly snapshot</h2>
-          <span className="landing-sample-label">Example data</span>
-        </div>
-        <div className="landing-summary-grid">
-          <div className="landing-summary-card">
-            <span>Income</span>
-            <strong>$3,200</strong>
-          </div>
-          <div className="landing-summary-card">
-            <span>Spent</span>
-            <strong>$1,860</strong>
-          </div>
-          <div className="landing-summary-card">
-            <span>Saved toward goals</span>
-            <strong>$640</strong>
-          </div>
-        </div>
-        <div className="landing-category-preview">
-          <div><span>Dining budget</span><strong>$320 of $500</strong></div>
-          <progress aria-label="Dining budget used" value="320" max="500" />
-        </div>
-        <p className="landing-preview-note">These sample figures are illustrative and are not account data.</p>
+        <h2 id="landing-preview-title">A clearer view of your finances</h2>
+        <ul className="landing-feature-list">
+          <li><strong>Plan monthly spending</strong>Set income and category limits in one place.</li>
+          <li><strong>Stay ahead of bills</strong>Track recurring bills and their upcoming due dates.</li>
+          <li><strong>See progress over time</strong>Review spending trends and savings goals.</li>
+        </ul>
       </section>
     </main>
   );

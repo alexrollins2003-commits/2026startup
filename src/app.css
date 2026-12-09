@@ -170,8 +170,7 @@ nav li {
 }
 
 .login-prompt h2,
-.login-prompt p,
-.landing-preview h2 {
+.login-prompt p {
   margin: 0;
 }
 
@@ -191,78 +190,28 @@ nav li {
   background: var(--gradient-dashboard-overview);
 }
 
-.landing-preview-heading,
-.landing-category-preview > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
 .landing-preview h2 {
   font-size: 1.3rem;
 }
 
-.landing-sample-label {
-  flex: 0 0 auto;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: var(--sky-200);
-  color: var(--sea-700);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.landing-summary-grid {
+.landing-feature-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-top: 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.landing-summary-card {
-  min-width: 0;
-  padding: 0.8rem;
+.landing-feature-list li {
+  padding: 0.85rem 1rem;
   border: 1px solid var(--slate-200);
   border-radius: 12px;
   background: var(--white);
 }
 
-.landing-summary-card span,
-.landing-summary-card strong {
+.landing-feature-list strong {
   display: block;
-}
-
-.landing-summary-card span {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.landing-summary-card strong {
-  margin-top: 0.25rem;
   color: var(--sea-700);
-  font-size: 1.15rem;
-}
-
-.landing-category-preview {
-  margin-top: 1.25rem;
-}
-
-.landing-category-preview strong {
-  color: var(--sea-700);
-}
-
-.landing-category-preview progress {
-  width: 100%;
-  height: 0.8rem;
-  margin-top: 0.5rem;
-  accent-color: var(--mint-500);
-}
-
-.login-prompt .landing-preview-note {
-  margin-top: 1rem;
-  color: var(--muted);
-  font-size: 0.85rem;
 }
 
 .body .auth-window {
@@ -491,16 +440,6 @@ footer p {
     min-height: 0;
     padding: 2rem 1rem;
     text-align: center;
-  }
-
-  .landing-summary-grid {
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  }
-
-  .landing-category-preview > div {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.2rem;
   }
 
   nav ul {
