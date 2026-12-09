@@ -47,7 +47,7 @@ sequenceDiagram
 - Track recurring monthly bills and see their upcoming due dates.
 - Create savings goals for future purchases.
 - Calculate how long it will take to reach a savings goal based on the user's current budget.
-- Suggest areas where the user could spend less to reach their goals faster.
+- Search and filter expenses and export them to CSV.
 - View six-month spending trends and savings progress over time.
 - Compare planned category limits with income and see a personalized spending insight.
 
@@ -68,7 +68,7 @@ I am going to use the required technologies in the following ways.
 
 - **DB/Login** - Store user account information along with each user's income, expenses, recurring bills, savings goals, and financial history.
 
-- **WebSocket** - Send real-time notifications to users, such as notifying them when they reach a savings milestone.
+- **WebSocket** - Notify other signed-in sessions when a user's saved budget data changes, then refresh that user's data from the authenticated service.
 
 ## 🚀 Specification Deliverable
 
@@ -167,11 +167,11 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 ## 🚀 WebSocket deliverable
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+For this deliverable I implemented authenticated, user-scoped live updates. The production deployment still needs to be updated with this WebSocket version.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] **Prerequisites** - Simon is deployed, the application links to its GitHub repository, and this work is tracked in more than ten focused commits.
+- [x] **Backend listens for WebSocket connection** - The service accepts authenticated WebSocket connections, validates their origin, and closes a user's connections when they log out.
+- [x] **Frontend makes WebSocket connection** - Signed-in browser sessions connect through the `/ws` endpoint, reconnect after temporary disconnects, and disconnect when the session ends.
+- [x] **Data sent over WebSocket connection** - After a financial-data update is persisted, the service sends a small update notification to the user's other connected sessions. Financial data itself is fetched through the authenticated API.
+- [x] **WebSocket data displayed** - The interface shows live connection status and notifies the user when another session changes their budget; the receiving session then refreshes its data.
+- [x] **Application is fully functional** - No mock notification timer or placeholder account data is used. Local tests and a two-session browser check verified the WebSocket flow and budgeting features.

@@ -60,3 +60,12 @@ Interesting things I have learned about React
 - Transaction exports should preserve exact cents as decimal currency, quote CSV fields correctly, and neutralize spreadsheet formulas in user-entered text.
 - Recurring bill reminders remain useful only when their amount, category, and due date are easy to correct as the bill changes.
 - A savings goal deadline can be optional so existing goals remain valid; validate calendar dates rather than trusting the browser's date input alone.
+
+## WebSocket
+
+- Attach the WebSocket server to the same HTTP server as Express so authenticated HTTP cookies can identify the user during the protocol upgrade.
+- Validate the request origin and session before accepting a WebSocket connection. Derive the user's identity on the server rather than trusting a client-supplied user name.
+- Broadcast only a small update signal after the MongoDB write succeeds. Other sessions can retrieve the current financial data through the authenticated API instead of receiving private data in the socket message.
+- Include a per-tab client ID with writes so the server can notify a user's other sessions without echoing the update back to the tab that made it.
+- Configure Vite's `/ws` development proxy with WebSocket support; production does not use this proxy and needs its server proxy configured for upgrades.
+- Reconnect after transient socket failures, expose connection status in the UI, and stop reconnecting once the user signs out.
