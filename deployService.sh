@@ -47,7 +47,8 @@ staging_dir="$(mktemp -d "${TMPDIR:-/tmp}/startup-service.XXXXXX")"
 trap 'rm -rf -- "$staging_dir"' EXIT
 mkdir -p "$staging_dir/public"
 cp -R dist/. "$staging_dir/public/"
-cp service/index.js service/package.json service/package-lock.json "$staging_dir/"
+cp service/index.js service/database.js service/peerProxy.js service/isValidIsoDate.js \
+    service/package.json service/package-lock.json "$staging_dir/"
 cp service/dbConfig.json "$staging_dir/"
 
 printf "\n----> Replace the service files on the target\n"
