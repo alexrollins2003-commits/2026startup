@@ -48,6 +48,64 @@
   font-size: 0.95rem;
 }
 
+.dashboard-pacing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.dashboard-pacing-card {
+  padding: 1rem;
+  border: 1px solid var(--slate-200);
+  border-radius: 14px;
+  background: var(--gradient-summary-item);
+}
+
+.dashboard-pacing-card h3 {
+  margin: 0;
+  color: var(--sea-700);
+  font-size: 1.05rem;
+}
+
+.dashboard-pacing-card p {
+  margin: 0.5rem 0 0;
+}
+
+.dashboard-pacing-card progress {
+  width: 100%;
+  height: 0.8rem;
+  margin: 0.5rem 0;
+  accent-color: var(--mint-500);
+}
+
+.dashboard-pacing-card[data-status="ahead"] progress {
+  accent-color: #c77a00;
+}
+
+.dashboard-pacing-card[data-status="over"] progress {
+  accent-color: #a43e2c;
+}
+
+.dashboard-pacing-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--ink-500);
+  font-size: 0.85rem;
+}
+
+.dashboard-pacing-status {
+  display: block;
+  margin-top: 0.65rem;
+  color: var(--sea-700);
+}
+
+.dashboard-pacing-card[data-status="ahead"] .dashboard-pacing-status {
+  color: #875400;
+}
+
+.dashboard-pacing-card[data-status="over"] .dashboard-pacing-status,
 .over-budget {
   color: #a43e2c;
   font-weight: 750;

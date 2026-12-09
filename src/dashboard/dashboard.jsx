@@ -11,8 +11,7 @@ function formatCurrency(cents) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
-function currentMonthKey() {
-  const today = new Date();
+function currentMonthKey(today) {
   return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 }
 
@@ -39,8 +38,11 @@ export function Dashboard({ displayName, userId }) {
     };
   }, [userId]);
 
+  const today = new Date();
   const data = userData ?? createDefaultUserData();
-  const currentMonth = currentMonthKey();
+  const currentMonth = currentMonthKey(today);
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const elapsedMonthFraction = today.getDate() / daysInMonth;
   const currentExpenses = data.expenses.filter((expense) => expense.date?.startsWith(currentMonth));
   const spentByCategory = Object.fromEntries(budgetCategories.map((category) => [
     category,
@@ -48,6 +50,9 @@ export function Dashboard({ displayName, userId }) {
       .filter((expense) => expense.category === category)
       .reduce((total, expense) => total + Number(expense.amountCents || 0), 0),
   ]));
+  const budgetedCategories = budgetCategories.filter(
+    (category) => Number(data.categoryBudgetsCents[category] || 0) > 0,
+  );
   const spentCents = currentExpenses.reduce((total, expense) => total + Number(expense.amountCents || 0), 0);
   const incomeCents = Object.values(data.monthlyIncomeCents)
     .reduce((total, amount) => total + Number(amount || 0), 0);
@@ -87,6 +92,59 @@ export function Dashboard({ displayName, userId }) {
             <strong>{formatCurrency(totalSavedCents)}</strong>
           </div>
         </div>
+      </section>
+
+      <section className="dashboard-pacing">
+        <h2>Budget pace</h2>
+        <p>
+          The month is {Math.round(elapsedMonthFraction * 100)}% complete
+          {' '}(day {today.getDate()} of {daysInMonth}). Spending above that share of a category
+          limit is ahead of pace; this is a guide, not a forecast.
+        </p>
+        {budgetedCategories.length > 0 ? (
+          <div className="dashboard-pacing-grid">
+            {budgetedCategories.map((category) => {
+              const spent = spentByCategory[category];
+              const limit = Number(data.categoryBudgetsCents[category]);
+              const percentSpent = Math.round((spent / limit) * 100);
+              const remaining = limit - spent;
+              const status = spent > limit
+                ? 'over'
+                : spent / limit > elapsedMonthFraction ? 'ahead' : 'on-pace';
+              const statusText = {
+                over: 'Over budget',
+                ahead: 'Spending ahead of pace',
+                'on-pace': 'On pace',
+              }[status];
+
+              return (
+                <article className="dashboard-pacing-card" data-status={status} key={category}>
+                  <h3>{category}</h3>
+                  <p>{percentSpent}% of budget used</p>
+                  <progress
+                    aria-label={`${category} budget used`}
+                    max={limit}
+                    value={Math.min(spent, limit)}
+                  />
+                  <div className="dashboard-pacing-details">
+                    <span>{formatCurrency(spent)} spent</span>
+                    <span>
+                      {remaining >= 0
+                        ? `${formatCurrency(remaining)} left`
+                        : `${formatCurrency(-remaining)} over`}
+                    </span>
+                  </div>
+                  <strong className="dashboard-pacing-status">{statusText}</strong>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <p>
+            Set category limits on the <NavLink to="/budget">Budget page</NavLink> to see your
+            spending pace.
+          </p>
+        )}
       </section>
 
       <section>
