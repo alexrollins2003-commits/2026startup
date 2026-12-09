@@ -23,13 +23,6 @@ async function connectToDatabase() {
   console.log('Connected to MongoDB database startup');
 }
 
-function getDatabase() {
-  if (!connected) {
-    throw new Error('MongoDB has not connected');
-  }
-  return database;
-}
-
 function getUserCollection() {
   if (!connected) {
     throw new Error('MongoDB has not connected');
@@ -58,6 +51,18 @@ function removeUserToken(email) {
   return getUserCollection().updateOne({ email }, { $unset: { token: '' } });
 }
 
+async function getUserData(email) {
+  const user = await getUserCollection().findOne({ email }, { projection: { data: 1 } });
+  return user?.data ?? null;
+}
+
+async function saveUserData(email, data) {
+  const result = await getUserCollection().updateOne({ email }, { $set: { data } });
+  if (result.matchedCount !== 1) {
+    throw new Error('Unable to find account while saving user data');
+  }
+}
+
 module.exports = {
   connectToDatabase,
   findUserByEmail,
@@ -65,4 +70,6 @@ module.exports = {
   addUser,
   updateUserToken,
   removeUserToken,
+  getUserData,
+  saveUserData,
 };

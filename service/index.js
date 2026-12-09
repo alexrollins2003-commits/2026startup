@@ -83,20 +83,24 @@ apiRouter.get('/auth/me', verifyAuth, (_req, res) => {
   res.send({ email: res.locals.user.email });
 });
 
-apiRouter.get('/data', verifyAuth, (_req, res) => {
-  const user = res.locals.user;
-  user.data ??= createDefaultUserData();
-  res.send(user.data);
+apiRouter.get('/data', verifyAuth, async (_req, res) => {
+  const email = res.locals.user.email;
+  let userData = await DB.getUserData(email);
+  if (!userData) {
+    userData = createDefaultUserData();
+    await DB.saveUserData(email, userData);
+  }
+  res.send(userData);
 });
 
-apiRouter.put('/data', verifyAuth, (req, res) => {
+apiRouter.put('/data', verifyAuth, async (req, res) => {
   const userData = normalizeUserData(req.body);
   if (!userData) {
     res.status(400).send({ msg: 'Invalid user data' });
     return;
   }
 
-  res.locals.user.data = userData;
+  await DB.saveUserData(res.locals.user.email, userData);
   res.send(userData);
 });
 
