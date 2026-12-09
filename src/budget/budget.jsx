@@ -56,7 +56,19 @@ export function Budget({ userId }) {
   const [isLoading, setIsLoading] = useState(true);
   const [expenseDraft, setExpenseDraft] = useState(createExpenseDraft);
   const [editingExpenseId, setEditingExpenseId] = useState(null);
+  const [expenseSearch, setExpenseSearch] = useState('');
+  const [expenseCategoryFilter, setExpenseCategoryFilter] = useState('');
   const [billDraft, setBillDraft] = useState(createBillDraft);
+  const searchTerm = expenseSearch.trim().toLowerCase();
+  const visibleExpenses = (savedData?.expenses ?? []).filter((expense) => {
+    const matchesSearch = !searchTerm || [
+      expense.description,
+      expense.category,
+      expense.date,
+    ].some((value) => String(value).toLowerCase().includes(searchTerm));
+    const matchesCategory = !expenseCategoryFilter || expense.category === expenseCategoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -399,6 +411,31 @@ export function Budget({ userId }) {
             onSubmit={saveExpense}
             onCancel={cancelExpenseEdit}
           />
+          <div className="expense-filters">
+            <div>
+              <label htmlFor="expense-search">Search expenses</label>
+              <input
+                id="expense-search"
+                type="search"
+                value={expenseSearch}
+                onChange={(event) => setExpenseSearch(event.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="expense-category-filter">Filter by category</label>
+              <select
+                id="expense-category-filter"
+                value={expenseCategoryFilter}
+                onChange={(event) => setExpenseCategoryFilter(event.target.value)}
+              >
+                <option value="">All categories</option>
+                {budgetCategories.map((category) => <option key={category}>{category}</option>)}
+              </select>
+            </div>
+            <p role="status" aria-live="polite">
+              Showing {visibleExpenses.length} of {savedData.expenses.length} expenses
+            </p>
+          </div>
           <div className="expense-table-wrap">
             <table>
               <thead>
@@ -411,7 +448,7 @@ export function Budget({ userId }) {
                 </tr>
               </thead>
               <tbody>
-                {savedData.expenses.length ? savedData.expenses.map((expense) => (
+                {visibleExpenses.length ? visibleExpenses.map((expense) => (
                   <tr key={expense.id}>
                     <td>{expense.description}</td>
                     <td>{expense.category}</td>
@@ -423,7 +460,13 @@ export function Budget({ userId }) {
                     </td>
                   </tr>
                 )) : (
-                  <tr><td colSpan="5">No expenses recorded yet.</td></tr>
+                  <tr>
+                    <td colSpan="5">
+                      {savedData.expenses.length
+                        ? 'No expenses match these filters.'
+                        : 'No expenses recorded yet.'}
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>

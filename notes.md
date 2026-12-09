@@ -56,3 +56,4 @@ Interesting things I have learned about React
 - An income allocation check compares total monthly income with category limits. A positive remainder is money not yet assigned, zero is fully allocated, and a negative remainder warns that category plans exceed income; savings goals are not counted because they do not have monthly contribution targets.
 - Dashboard insights should be derived from the signed-in user's recorded expenses. When there is no current-month spending, show an honest empty state rather than a fabricated activity feed.
 - Keep account screens grounded in saved user data. Remove incomplete suggestion endpoints and avoid illustrative balances that could be mistaken for real account activity.
+- Transaction search and category filters should be derived from the saved expense list so they never mutate the financial record.
