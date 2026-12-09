@@ -4,10 +4,6 @@ import './dashboard.css';
 import { budgetCategories, createDefaultUserData, loadUserData } from '../data/userData';
 import { SpendingChart } from './SpendingChart';
 
-const mockLiveUpdates = [
-  'Example User reached 60% of the weekend trip goal.',
-];
-
 function formatCurrency(cents) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
@@ -74,6 +70,11 @@ export function Dashboard({ displayName, userId }) {
       .filter((expense) => expense.category === category)
       .reduce((total, expense) => total + Number(expense.amountCents || 0), 0),
   ]));
+  const highestSpendCategory = budgetCategories.reduce((highest, category) => (
+    spentByCategory[category] > (highest?.amountCents || 0)
+      ? { category, amountCents: spentByCategory[category] }
+      : highest
+  ), null);
   const budgetedCategories = budgetCategories.filter(
     (category) => Number(data.categoryBudgetsCents[category] || 0) > 0,
   );
@@ -290,11 +291,22 @@ export function Dashboard({ displayName, userId }) {
         </table>
       </section>
 
-      <section>
-        <h2>Live updates</h2>
-        <ul>
-          {mockLiveUpdates.map((update) => <li key={update}>{update}</li>)}
-        </ul>
+      <section className="dashboard-insight">
+        <h2>Personalized insight</h2>
+        {highestSpendCategory ? (
+          <>
+            <p>
+              {highestSpendCategory.category} is your highest-spend category this month at{' '}
+              {formatCurrency(highestSpendCategory.amountCents)}.
+            </p>
+            <NavLink className="dashboard-action-link" to="/budget">Review expenses</NavLink>
+          </>
+        ) : (
+          <p>
+            No expenses are recorded for this month yet. Add one on the{' '}
+            <NavLink to="/budget">Budget page</NavLink> to start tracking your spending.
+          </p>
+        )}
       </section>
     </main>
   );
