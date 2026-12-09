@@ -108,3 +108,23 @@ test('sends updates only to other sessions for the authenticated user', async (c
 
   for (const socket of sockets) socket.terminate();
 });
+
+test('disconnects the logged-out user without closing other users', async (context) => {
+  const { server, peerProxy, url } = await createPeerServer();
+  context.after(() => closeServer(server, peerProxy));
+
+  const alice = openSocket(url, 'alice-token', 'alice-tab');
+  const bob = openSocket(url, 'bob-token', 'bob-tab');
+  await Promise.all([alice, bob].map((socket) => new Promise((resolve, reject) => {
+    socket.once('open', resolve);
+    socket.once('error', reject);
+  })));
+
+  const aliceClosed = new Promise((resolve) => alice.once('close', (code) => resolve(code)));
+  peerProxy.disconnectUser('alice@example.com');
+  assert.equal(await aliceClosed, 4001);
+  assert.equal(bob.readyState, WebSocket.OPEN);
+
+  alice.terminate();
+  bob.terminate();
+});

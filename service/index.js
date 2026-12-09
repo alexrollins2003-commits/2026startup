@@ -1,10 +1,13 @@
+const http = require('node:http');
 const cookieParser = require('cookie-parser');
 const bcrypt = require('bcryptjs');
 const express = require('express');
 const uuid = require('uuid');
 const DB = require('./database.js');
+const PeerProxy = require('./peerProxy.js');
 
 const app = express();
+const httpServer = http.createServer(app);
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 const authCookieName = 'token';
 const authCookieOptions = {
@@ -20,6 +23,7 @@ app.use(express.static('public'));
 
 const apiRouter = express.Router();
 app.use('/api', apiRouter);
+const peerProxy = new PeerProxy(httpServer, (token) => DB.findUserByToken(token));
 
 apiRouter.post('/auth/create', async (req, res) => {
   const credentials = getCredentials(req);
@@ -69,6 +73,7 @@ apiRouter.delete('/auth/logout', async (req, res) => {
   const user = await DB.findUserByToken(authToken);
   if (user) {
     await DB.removeUserToken(user.email);
+    peerProxy.disconnectUser(user.email);
   }
 
   res.clearCookie(authCookieName, {
@@ -100,7 +105,9 @@ apiRouter.put('/data', verifyAuth, async (req, res) => {
     return;
   }
 
-  await DB.saveUserData(res.locals.user.email, userData);
+  const email = res.locals.user.email;
+  await DB.saveUserData(email, userData);
+  peerProxy.notifyUserDataUpdated(email, req.get('x-client-id'));
   res.send(userData);
 });
 
@@ -112,7 +119,7 @@ async function startService() {
     process.exit(1);
   }
 
-  app.listen(port, () => {
+  httpServer.listen(port, () => {
     console.log(`Listening on port ${port}`);
   });
 }
